@@ -6,12 +6,12 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>war</packaging>
     <name>sistema-ecommerce-1.0-SNAPSHOT</name>
-    
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jakartaee>11.0.0-M1</jakartaee>
     </properties>
-    
+
     <dependencies>
         <dependency>
             <groupId>jakarta.platform</groupId>
@@ -19,8 +19,47 @@
             <version>${jakartaee}</version>
             <scope>provided</scope>
         </dependency>
+
+        <!-- Driver JDBC para PostgreSQL. Requerido por ConexionPostgres / los DAO -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+        </dependency>
+
+        <!-- Driver oficial de MongoDB. Requerido por ConexionMongo / ClienteInfoDAO -->
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-sync</artifactId>
+            <version>5.2.1</version>
+        </dependency>
+
+        <!-- API de JSTL: aqui viven jakarta.servlet.jsp.jstl.core.ConditionalTagSupport
+             y el resto de clases que <c:if>, <c:forEach>, etc. necesitan en tiempo
+             de ejecucion. Sin esta dependencia, Tomcat lanza NoClassDefFoundError
+             aunque el jar de implementacion (abajo) si este presente. -->
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>3.0.0</version>
+        </dependency>
+
+        <!-- Implementacion de JSTL. jakarta.jakartaee-api solo trae la API general (provided),
+             sin esta dependencia las etiquetas <c:forEach>, <c:if>, etc. fallan en runtime -->
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+
+        <!-- jBCrypt: hashing de contraseñas para el login de clientes -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
     </dependencies>
-    
+
     <build>
         <plugins>
             <plugin>
