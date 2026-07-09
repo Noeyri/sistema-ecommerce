@@ -1,0 +1,94 @@
+package com.mycompany.sistema.ecommerce.filtro;
+
+import com.mycompany.sistema.ecommerce.modelo.Usuario;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+
+/*
+ * Reglas de autorizacion por rol a nivel de backend (ademas de lo que ya
+ * se oculta en las JSP), para que nadie pueda saltarse restricciones
+ * escribiendo la URL directamente.
+ *
+ *  - /usuarios  -> SOLO Admin (crear, editar, eliminar, listar). El Cliente
+ *                  gestiona sus propios datos por /perfilUsuario.
+ *  - /productos -> lectura libre para autenticados; altas/ediciones/bajas
+ *                  (accion=nuevo|editar|eliminar|guardar o POST) solo Admin.
+ *  - /carrito   -> SOLO Cliente (el Admin no puede comprar).
+ *  - /pedidos   -> SOLO Cliente (crear y ver su propio historial). El Admin
+ *                  no puede generar ni ver pedidos.
+ */
+@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos"})
+public class RolFilter implements Filter {
+
+    private static final String[] ACCIONES_ESCRITURA_PRODUCTO = {"nuevo", "editar", "eliminar", "guardar"};
+
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse res = (HttpServletResponse) response;
+
+        String contextPath = req.getContextPath();
+        String uri = req.getRequestURI();
+        String path = uri.substring(contextPath.length());
+        String accion = req.getParameter("accion");
+        String metodo = req.getMethod();
+
+        HttpSession session = req.getSession(false);
+        Usuario usuario = (session != null) ? (Usuario) session.getAttribute("usuario") : null;
+        boolean esAdmin = usuario != null && usuario.isAdmin();
+        boolean esCliente = usuario != null && !usuario.isAdmin();
+
+        if ("/usuarios".equals(path)) {
+            // Toda la gestion de usuarios (listar, crear, editar, eliminar) es exclusiva del Admin.
+            if (!esAdmin) {
+                denegar(res, "Solo un Admin puede gestionar usuarios.");
+                return;
+            }
+        } else if ("/productos".equals(path)) {
+            boolean requiereAdmin = "POST".equalsIgnoreCase(metodo);
+            if (!requiereAdmin && accion != null) {
+                for (String a : ACCIONES_ESCRITURA_PRODUCTO) {
+                    if (a.equals(accion)) {
+                        requiereAdmin = true;
+                        break;
+                    }
+                }
+            }
+            if (requiereAdmin && !esAdmin) {
+                denegar(res, "No tienes permisos para modificar productos. Se requiere rol Admin.");
+                return;
+            }
+        } else if ("/carrito".equals(path) || "/pedidos".equals(path)) {
+            // Solo el Cliente puede usar el carrito y generar/ver pedidos.
+            if (!esCliente) {
+                denegar(res, "Solo un Cliente puede realizar pedidos.");
+                return;
+            }
+        }
+
+        chain.doFilter(request, response);
+    }
+
+    private void denegar(HttpServletResponse res, String mensaje) throws IOException {
+        res.sendError(HttpServletResponse.SC_FORBIDDEN, mensaje);
+    }
+
+    @Override
+    public void destroy() {
+    }
+}

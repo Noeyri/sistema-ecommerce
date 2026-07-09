@@ -2,7 +2,7 @@ package com.mycompany.sistema.ecommerce.dao;
 
 import com.mongodb.client.MongoCollection;
 import com.mycompany.sistema.ecommerce.conexion.ConexionMongo;
-import com.mycompany.sistema.ecommerce.modelo.ClienteInfo;
+import com.mycompany.sistema.ecommerce.modelo.UsuarioInfo;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -12,19 +12,20 @@ import org.bson.Document;
 import org.bson.conversions.Bson;
 
 import static com.mongodb.client.model.Filters.eq;
+import static com.mongodb.client.model.Updates.pull;
 import static com.mongodb.client.model.Updates.push;
 
-public class ClienteInfoDAOImpl implements ClienteInfoDAO {
+public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
 
-    private static final String COLECCION = "clientes_info";
+    private static final String COLECCION = "usuarios_info";
 
     private MongoCollection<Document> coleccion() {
         return ConexionMongo.obtenerBaseDatos().getCollection(COLECCION);
     }
 
     @Override
-    public ClienteInfo buscarPorIdCliente(int idCliente) {
-        Document doc = coleccion().find(eq("id_cliente", idCliente)).first();
+    public UsuarioInfo buscarPorIdUsuario(int idUsuario) {
+        Document doc = coleccion().find(eq("id_usuario", idUsuario)).first();
         if (doc == null) {
             return null;
         }
@@ -32,49 +33,63 @@ public class ClienteInfoDAOImpl implements ClienteInfoDAO {
     }
 
     @Override
-    public void guardar(ClienteInfo info) {
-        Document doc = mapearClienteInfo(info);
+    public void guardar(UsuarioInfo info) {
+        Document doc = mapearUsuarioInfo(info);
         coleccion().replaceOne(
-                eq("id_cliente", info.getIdCliente()),
+                eq("id_usuario", info.getIdUsuario()),
                 doc,
                 new com.mongodb.client.model.ReplaceOptions().upsert(true));
     }
 
     @Override
-    public void agregarComentario(int idCliente, String texto) {
-        Document nuevoComentario = new Document("texto", texto).append("fecha", new Date());
-        Bson filtro = eq("id_cliente", idCliente);
+    public void agregarComentario(int idUsuario, String texto) {
+        String idComentario = java.util.UUID.randomUUID().toString();
+        Document nuevoComentario = new Document("id", idComentario)
+                .append("texto", texto)
+                .append("fecha", new Date());
+        Bson filtro = eq("id_usuario", idUsuario);
         Bson actualizacion = push("comentarios", nuevoComentario);
         long modificados = coleccion().updateOne(filtro, actualizacion).getModifiedCount();
 
         if (modificados == 0) {
-            ClienteInfo info = new ClienteInfo(idCliente);
-            info.getComentarios().add(new ClienteInfo.Comentario(texto, LocalDate.now()));
+            UsuarioInfo info = new UsuarioInfo(idUsuario);
+            info.getComentarios().add(new UsuarioInfo.Comentario(idComentario, texto, LocalDate.now()));
             guardar(info);
         }
     }
 
     @Override
-    public void eliminarPorIdCliente(int idCliente) {
-        coleccion().deleteOne(eq("id_cliente", idCliente));
+    public void eliminarComentario(int idUsuario, String idComentario) {
+        Bson filtro = eq("id_usuario", idUsuario);
+        Bson actualizacion = pull("comentarios", new Document("id", idComentario));
+        coleccion().updateOne(filtro, actualizacion);
+    }
+
+    @Override
+    public void eliminarPorIdUsuario(int idUsuario) {
+        coleccion().deleteOne(eq("id_usuario", idUsuario));
     }
 
     @SuppressWarnings("unchecked")
-    private ClienteInfo mapearDocumento(Document doc) {
-        ClienteInfo info = new ClienteInfo(doc.getInteger("id_cliente"));
+    private UsuarioInfo mapearDocumento(Document doc) {
+        UsuarioInfo info = new UsuarioInfo(doc.getInteger("id_usuario"));
 
         List<Document> comentariosDoc = (List<Document>) doc.get("comentarios");
         if (comentariosDoc != null) {
-            List<ClienteInfo.Comentario> comentarios = new ArrayList<>();
+            List<UsuarioInfo.Comentario> comentarios = new ArrayList<>();
             for (Document c : comentariosDoc) {
-                comentarios.add(new ClienteInfo.Comentario(c.getString("texto"), convertirAFecha(c.get("fecha"))));
+                String id = c.getString("id");
+                if (id == null) {
+                    id = java.util.UUID.randomUUID().toString();
+                }
+                comentarios.add(new UsuarioInfo.Comentario(id, c.getString("texto"), convertirAFecha(c.get("fecha"))));
             }
             info.setComentarios(comentarios);
         }
 
         Document prefDoc = (Document) doc.get("preferencias");
         if (prefDoc != null) {
-            info.setPreferencias(new ClienteInfo.Preferencias(
+            info.setPreferencias(new UsuarioInfo.Preferencias(
                     prefDoc.getString("idioma"),
                     prefDoc.getString("metodo_pago"),
                     Boolean.TRUE.equals(prefDoc.getBoolean("notificaciones"))));
@@ -82,16 +97,19 @@ public class ClienteInfoDAOImpl implements ClienteInfoDAO {
         return info;
     }
 
-    private Document mapearClienteInfo(ClienteInfo info) {
+    private Document mapearUsuarioInfo(UsuarioInfo info) {
         List<Document> comentarios = new ArrayList<>();
-        for (ClienteInfo.Comentario c : info.getComentarios()) {
-            comentarios.add(new Document("texto", c.getTexto()).append("fecha", convertirADate(c.getFecha())));
+        for (UsuarioInfo.Comentario c : info.getComentarios()) {
+            String id = (c.getId() != null) ? c.getId() : java.util.UUID.randomUUID().toString();
+            comentarios.add(new Document("id", id)
+                    .append("texto", c.getTexto())
+                    .append("fecha", convertirADate(c.getFecha())));
         }
         Document preferencias = new Document("idioma", info.getPreferencias().getIdioma())
                 .append("metodo_pago", info.getPreferencias().getMetodoPago())
                 .append("notificaciones", info.getPreferencias().isNotificaciones());
 
-        return new Document("id_cliente", info.getIdCliente())
+        return new Document("id_usuario", info.getIdUsuario())
                 .append("comentarios", comentarios)
                 .append("preferencias", preferencias);
     }

@@ -1,0 +1,34 @@
+[
+  {
+    "id_usuario": 1,
+    "comentarios": [
+      {
+        "texto": "Entrega rápida",
+        "fecha": {
+          "$date": "2025-03-28T00:00:00Z"
+        }
+      }
+    ],
+    "preferencias": {
+      "idioma": "ES",
+      "metodo_pago": "Tarjeta",
+      "notificaciones": true
+    }
+  },
+  {
+    "id_usuario": 2,
+    "comentarios": [
+      {
+        "texto": "Excelente servicio",
+        "fecha": {
+          "$date": "2026-07-09T00:00:00Z"
+        }
+      }
+    ],
+    "preferencias": {
+      "idioma": "ES",
+      "metodo_pago": "Efectivo",
+      "notificaciones": false
+    }
+  }
+]

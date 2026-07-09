@@ -1,8 +1,8 @@
 package com.mycompany.sistema.ecommerce.controlador;
 
-import com.mycompany.sistema.ecommerce.dao.ClienteDAO;
-import com.mycompany.sistema.ecommerce.dao.ClienteDAOImpl;
-import com.mycompany.sistema.ecommerce.modelo.Cliente;
+import com.mycompany.sistema.ecommerce.dao.UsuarioDAO;
+import com.mycompany.sistema.ecommerce.dao.UsuarioDAOImpl;
+import com.mycompany.sistema.ecommerce.modelo.Usuario;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,13 +16,13 @@ import org.mindrot.jbcrypt.BCrypt;
 
 /*
  * Servlet de login. Autentica por email + password (hash BCrypt guardado
- * en clientes.password).
+ * en usuarios.password).
  *
  */
 @WebServlet(name = "LoginServlet", urlPatterns = {"/login"})
 public class LoginServlet extends HttpServlet {
 
-    private final ClienteDAO clienteDAO = new ClienteDAOImpl();
+    private final UsuarioDAO usuarioDAO = new UsuarioDAOImpl();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -45,20 +45,20 @@ public class LoginServlet extends HttpServlet {
         }
 
         try {
-            Cliente cliente = clienteDAO.buscarPorEmail(email.trim());
+            Usuario usuario = usuarioDAO.buscarPorEmail(email.trim());
 
-            if (cliente == null || cliente.getPassword() == null
-                    || !BCrypt.checkpw(password, cliente.getPassword())) {
+            if (usuario == null || usuario.getPassword() == null
+                    || !BCrypt.checkpw(password, usuario.getPassword())) {
                 request.setAttribute("error", "Email o password incorrectos.");
                 doGet(request, response);
                 return;
             }
 
             // No queremos el hash flotando en la sesion mas de lo necesario
-            cliente.setPassword(null);
+            usuario.setPassword(null);
 
             HttpSession session = request.getSession(true);
-            session.setAttribute("cliente", cliente);
+            session.setAttribute("usuario", usuario);
 
             response.sendRedirect(request.getContextPath() + "/vistas/menuPrincipal.jsp");
 

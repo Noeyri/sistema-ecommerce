@@ -4,27 +4,28 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClienteInfo {
+public class UsuarioInfo {
 
-    private int idCliente;
+    private int idUsuario;
     private List<Comentario> comentarios = new ArrayList<>();
     private Preferencias preferencias = new Preferencias();
 
-    public ClienteInfo() {
+    public UsuarioInfo() {
     }
 
-    public ClienteInfo(int idCliente) {
-        this.idCliente = idCliente;
+    public UsuarioInfo(int idUsuario) {
+        this.idUsuario = idUsuario;
     }
 
-    public int getIdCliente() { return idCliente; }
-    public void setIdCliente(int idCliente) { this.idCliente = idCliente; }
+    public int getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
     public List<Comentario> getComentarios() { return comentarios; }
     public void setComentarios(List<Comentario> comentarios) { this.comentarios = comentarios; }
     public Preferencias getPreferencias() { return preferencias; }
     public void setPreferencias(Preferencias preferencias) { this.preferencias = preferencias; }
 
     public static class Comentario {
+        private String id;
         private String texto;
         private LocalDate fecha;
 
@@ -32,10 +33,19 @@ public class ClienteInfo {
         }
 
         public Comentario(String texto, LocalDate fecha) {
+            this.id = java.util.UUID.randomUUID().toString();
             this.texto = texto;
             this.fecha = fecha;
         }
 
+        public Comentario(String id, String texto, LocalDate fecha) {
+            this.id = id;
+            this.texto = texto;
+            this.fecha = fecha;
+        }
+
+        public String getId() { return id; }
+        public void setId(String id) { this.id = id; }
         public String getTexto() { return texto; }
         public void setTexto(String texto) { this.texto = texto; }
         public LocalDate getFecha() { return fecha; }

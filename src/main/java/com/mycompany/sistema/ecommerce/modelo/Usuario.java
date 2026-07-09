@@ -2,35 +2,35 @@ package com.mycompany.sistema.ecommerce.modelo;
 
 import java.time.LocalDate;
 
-public class Cliente {
+public class Usuario {
 
-    private int idCliente;
+    private int idUsuario;
     private String nombre;
     private String email;
     private String telefono;
-    // Guarda el HASH de la contraseña (BCrypt), nunca el texto plano.
     private String password;
+    private String rol;
     private LocalDate fechaRegistro;
 
-    public Cliente() {
+    public Usuario() {
     }
 
-    public Cliente(int idCliente, String nombre, String email, String telefono, LocalDate fechaRegistro) {
-        this.idCliente = idCliente;
+    public Usuario(int idUsuario, String nombre, String email, String telefono, LocalDate fechaRegistro) {
+        this.idUsuario = idUsuario;
         this.nombre = nombre;
         this.email = email;
         this.telefono = telefono;
         this.fechaRegistro = fechaRegistro;
     }
 
-    public Cliente(String nombre, String email, String telefono, LocalDate fechaRegistro) {
+    public Usuario(String nombre, String email, String telefono, LocalDate fechaRegistro) {
         this.nombre = nombre;
         this.email = email;
         this.telefono = telefono;
         this.fechaRegistro = fechaRegistro;
     }
 
-    public Cliente(String nombre, String email, String telefono, String password, LocalDate fechaRegistro) {
+    public Usuario(String nombre, String email, String telefono, String password, LocalDate fechaRegistro) {
         this.nombre = nombre;
         this.email = email;
         this.telefono = telefono;
@@ -38,8 +38,17 @@ public class Cliente {
         this.fechaRegistro = fechaRegistro;
     }
 
-    public int getIdCliente() { return idCliente; }
-    public void setIdCliente(int idCliente) { this.idCliente = idCliente; }
+    public Usuario(String nombre, String email, String telefono, String password, String rol, LocalDate fechaRegistro) {
+        this.nombre = nombre;
+        this.email = email;
+        this.telefono = telefono;
+        this.password = password;
+        this.rol = rol;
+        this.fechaRegistro = fechaRegistro;
+    }
+
+    public int getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getEmail() { return email; }
@@ -48,11 +57,17 @@ public class Cliente {
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
     public LocalDate getFechaRegistro() { return fechaRegistro; }
     public void setFechaRegistro(LocalDate fechaRegistro) { this.fechaRegistro = fechaRegistro; }
 
+    public boolean isAdmin() {
+        return "Admin".equalsIgnoreCase(rol);
+    }
+
     @Override
     public String toString() {
-        return "Cliente{idCliente=" + idCliente + ", nombre=" + nombre + ", email=" + email + "}";
+        return "Usuario{idUsuario=" + idUsuario + ", nombre=" + nombre + ", email=" + email + ", rol=" + rol + "}";
     }
 }

@@ -1,62 +1,83 @@
 package com.mycompany.sistema.ecommerce.servicio;
 
-import com.mycompany.sistema.ecommerce.dao.ClienteDAO;
-import com.mycompany.sistema.ecommerce.dao.ClienteDAOImpl;
-import com.mycompany.sistema.ecommerce.dao.ClienteInfoDAO;
-import com.mycompany.sistema.ecommerce.dao.ClienteInfoDAOImpl;
+import com.mycompany.sistema.ecommerce.dao.UsuarioDAO;
+import com.mycompany.sistema.ecommerce.dao.UsuarioDAOImpl;
+import com.mycompany.sistema.ecommerce.dao.UsuarioInfoDAO;
+import com.mycompany.sistema.ecommerce.dao.UsuarioInfoDAOImpl;
 import com.mycompany.sistema.ecommerce.dao.PedidoDAO;
 import com.mycompany.sistema.ecommerce.dao.PedidoDAOImpl;
-import com.mycompany.sistema.ecommerce.modelo.Cliente;
-import com.mycompany.sistema.ecommerce.modelo.ClienteInfo;
+import com.mycompany.sistema.ecommerce.modelo.Usuario;
+import com.mycompany.sistema.ecommerce.modelo.UsuarioInfo;
 import com.mycompany.sistema.ecommerce.modelo.Pedido;
 import java.sql.SQLException;
 import java.util.List;
 
 public class IntegracionServicio {
 
-    private final ClienteDAO clienteDAO = new ClienteDAOImpl();
-    private final ClienteInfoDAO clienteInfoDAO = new ClienteInfoDAOImpl();
+    private final UsuarioDAO usuarioDAO = new UsuarioDAOImpl();
+    private final UsuarioInfoDAO usuarioInfoDAO = new UsuarioInfoDAOImpl();
     private final PedidoDAO pedidoDAO = new PedidoDAOImpl();
 
-    public PerfilCliente obtenerPerfilCompleto(int idCliente) throws SQLException {
-        Cliente cliente = clienteDAO.buscarPorId(idCliente);
-        if (cliente == null) {
+    public PerfilUsuario obtenerPerfilCompleto(int idUsuario) throws SQLException {
+        Usuario usuario = usuarioDAO.buscarPorId(idUsuario);
+        if (usuario == null) {
             return null;
         }
 
-        List<Pedido> pedidos = pedidoDAO.listarPorCliente(idCliente);
+        List<Pedido> pedidos = pedidoDAO.listarPorUsuario(idUsuario);
 
-        ClienteInfo info = clienteInfoDAO.buscarPorIdCliente(idCliente);
+        UsuarioInfo info = usuarioInfoDAO.buscarPorIdUsuario(idUsuario);
         if (info == null) {
-            info = new ClienteInfo(idCliente);
+            info = new UsuarioInfo(idUsuario);
+            info.setPreferencias(new UsuarioInfo.Preferencias("ES", "Efectivo", false));
         }
 
-        return new PerfilCliente(cliente, pedidos, info);
+        return new PerfilUsuario(usuario, pedidos, info);
     }
 
-    public void eliminarClienteCompleto(int idCliente) throws SQLException {
-        clienteDAO.eliminar(idCliente);
-        clienteInfoDAO.eliminarPorIdCliente(idCliente);
+    public void eliminarUsuarioCompleto(int idUsuario) throws SQLException {
+        usuarioDAO.eliminar(idUsuario);
+        usuarioInfoDAO.eliminarPorIdUsuario(idUsuario);
     }
 
-    public void agregarComentario(int idCliente, String texto) {
-        clienteInfoDAO.agregarComentario(idCliente, texto);
+    public void agregarComentario(int idUsuario, String texto) {
+        usuarioInfoDAO.agregarComentario(idUsuario, texto);
     }
 
-    public static class PerfilCliente {
+    public void eliminarComentario(int idUsuario, String idComentario) {
+        usuarioInfoDAO.eliminarComentario(idUsuario, idComentario);
+    }
 
-        private final Cliente cliente;
+    /**
+     * Crea el documento Mongo para este id_usuario si no existe, con las
+     * preferencias por defecto (idioma ES, metodo_pago Efectivo,
+     * notificaciones false). Idempotente.
+     */
+    public void asegurarPerfilMongo(int idUsuario) throws SQLException {
+        UsuarioInfo existente = usuarioInfoDAO.buscarPorIdUsuario(idUsuario);
+        if (existente != null) {
+            return;
+        }
+
+        UsuarioInfo info = new UsuarioInfo(idUsuario);
+        info.setPreferencias(new UsuarioInfo.Preferencias("ES", "Efectivo", false));
+        usuarioInfoDAO.guardar(info);
+    }
+
+    public static class PerfilUsuario {
+
+        private final Usuario usuario;
         private final List<Pedido> pedidos;
-        private final ClienteInfo info;
+        private final UsuarioInfo info;
 
-        public PerfilCliente(Cliente cliente, List<Pedido> pedidos, ClienteInfo info) {
-            this.cliente = cliente;
+        public PerfilUsuario(Usuario usuario, List<Pedido> pedidos, UsuarioInfo info) {
+            this.usuario = usuario;
             this.pedidos = pedidos;
             this.info = info;
         }
 
-        public Cliente getCliente() { return cliente; }
+        public Usuario getUsuario() { return usuario; }
         public List<Pedido> getPedidos() { return pedidos; }
-        public ClienteInfo getInfo() { return info; }
+        public UsuarioInfo getInfo() { return info; }
     }
 }

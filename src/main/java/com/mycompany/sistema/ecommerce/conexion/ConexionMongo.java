@@ -10,24 +10,24 @@ public class ConexionMongo {
     private static final String URI = ConfigLoader.get("db.mongo.uri", "mongodb://localhost:27017");
     private static final String DATABASE = ConfigLoader.get("db.mongo.database", "ecommerce");
 
-    private static volatile MongoClient cliente;
+    private static volatile MongoClient usuario;
 
     private ConexionMongo() {
         // Clase utilitaria: no se instancia
     }
 
-    private static MongoClient obtenerCliente() {
-        if (cliente == null) {
+    private static MongoClient obtenerClienteMongo() {
+        if (usuario == null) {
             synchronized (ConexionMongo.class) {
-                if (cliente == null) {
-                    cliente = MongoClients.create(URI);
+                if (usuario == null) {
+                    usuario = MongoClients.create(URI);
                 }
             }
         }
-        return cliente;
+        return usuario;
     }
 
     public static MongoDatabase obtenerBaseDatos() {
-        return obtenerCliente().getDatabase(DATABASE);
+        return obtenerClienteMongo().getDatabase(DATABASE);
     }
 }

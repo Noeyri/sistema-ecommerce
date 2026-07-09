@@ -1,7 +1,7 @@
 package com.mycompany.sistema.ecommerce.util;
 
-import com.mycompany.sistema.ecommerce.modelo.Cliente;
-import com.mycompany.sistema.ecommerce.modelo.ClienteInfo;
+import com.mycompany.sistema.ecommerce.modelo.Usuario;
+import com.mycompany.sistema.ecommerce.modelo.UsuarioInfo;
 import com.mycompany.sistema.ecommerce.modelo.DetallePedido;
 import com.mycompany.sistema.ecommerce.modelo.Pedido;
 import java.math.BigDecimal;
@@ -39,14 +39,14 @@ public class Reportes {
         return total;
     }
 
-    public static String resumenCliente(Cliente cliente, ClienteInfo info, List<Pedido> pedidos) {
+    public static String resumenUsuario(Usuario usuario, UsuarioInfo info, List<Pedido> pedidos) {
         int cantidadComentarios = (info != null && info.getComentarios() != null)
                 ? info.getComentarios().size() : 0;
         int cantidadPedidos = (pedidos != null) ? pedidos.size() : 0;
 
         return String.format("%s (%s) - %d pedidos, total %s, %d comentarios",
-                cliente.getNombre(),
-                cliente.getEmail(),
+                usuario.getNombre(),
+                usuario.getEmail(),
                 cantidadPedidos,
                 totalComprado(pedidos),
                 cantidadComentarios);

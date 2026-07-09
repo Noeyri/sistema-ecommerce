@@ -8,7 +8,7 @@ public interface PedidoDAO {
 
     Pedido buscarPorId(int idPedido) throws SQLException;
 
-    List<Pedido> listarPorCliente(int idCliente) throws SQLException;
+    List<Pedido> listarPorUsuario(int idUsuario) throws SQLException;
 
     List<Pedido> listarTodos() throws SQLException;
 

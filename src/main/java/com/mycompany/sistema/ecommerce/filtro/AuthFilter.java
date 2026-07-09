@@ -15,7 +15,7 @@ import java.io.IOException;
 @WebFilter(filterName = "AuthFilter", urlPatterns = {"/*"})
 public class AuthFilter implements Filter {
 
-    private static final String SESSION_ATTR = "cliente";
+    private static final String SESSION_ATTR = "usuario";
 
     private static final String[] RUTAS_PUBLICAS = {
         "/login",
