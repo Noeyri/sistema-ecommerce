@@ -1,14 +1,7 @@
 [
   {
     "id_usuario": 1,
-    "comentarios": [
-      {
-        "texto": "Entrega rápida",
-        "fecha": {
-          "$date": "2025-03-28T00:00:00Z"
-        }
-      }
-    ],
+    "comentarios": [],
     "preferencias": {
       "idioma": "ES",
       "metodo_pago": "Tarjeta",

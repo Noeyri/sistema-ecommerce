@@ -19,7 +19,9 @@ public class AuthFilter implements Filter {
 
     private static final String[] RUTAS_PUBLICAS = {
         "/login",
+        "/registro",
         "/vistas/login.jsp",
+        "/vistas/usuario/registrarCliente.jsp",
         "/index.jsp",
         "/css/",
         "/js/",

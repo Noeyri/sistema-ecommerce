@@ -70,6 +70,26 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
         coleccion().deleteOne(eq("id_usuario", idUsuario));
     }
 
+    @Override
+    public void actualizarPreferencias(int idUsuario, String idioma, String metodoPago, boolean notificaciones) {
+        Bson filtro = eq("id_usuario", idUsuario);
+        java.util.List<Bson> updates = new ArrayList<>();
+        updates.add(com.mongodb.client.model.Updates.set("preferencias.idioma", idioma));
+        updates.add(com.mongodb.client.model.Updates.set("preferencias.notificaciones", notificaciones));
+        // metodoPago es exclusivo del Cliente; si viene null (p.ej. lo guarda
+        // un Admin, que no gestiona este campo) no se toca el valor actual.
+        if (metodoPago != null) {
+            updates.add(com.mongodb.client.model.Updates.set("preferencias.metodo_pago", metodoPago));
+        } else {
+            updates.add(com.mongodb.client.model.Updates.setOnInsert("preferencias.metodo_pago", "Efectivo"));
+        }
+        updates.add(com.mongodb.client.model.Updates.setOnInsert("id_usuario", idUsuario));
+        updates.add(com.mongodb.client.model.Updates.setOnInsert("comentarios", new ArrayList<Document>()));
+        Bson actualizacion = com.mongodb.client.model.Updates.combine(updates);
+        coleccion().updateOne(filtro, actualizacion,
+                new com.mongodb.client.model.UpdateOptions().upsert(true));
+    }
+
     @SuppressWarnings("unchecked")
     private UsuarioInfo mapearDocumento(Document doc) {
         UsuarioInfo info = new UsuarioInfo(doc.getInteger("id_usuario"));

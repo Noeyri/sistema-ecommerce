@@ -17,6 +17,9 @@
                 <c:if test="${not empty error}">
                     <div class="alert alert-danger py-2">${error}</div>
                 </c:if>
+                <c:if test="${not empty exito}">
+                    <div class="alert alert-success py-2">${exito}</div>
+                </c:if>
                 <form method="post" action="${pageContext.request.contextPath}/login">
                     <div class="mb-3">
                         <label class="form-label">Correo electrónico</label>
@@ -28,6 +31,9 @@
                     </div>
                     <button type="submit" class="btn btn-login w-100">Ingresar</button>
                 </form>
+                <p class="text-center mt-3 mb-0">
+                    ¿No tienes cuenta? <a href="${pageContext.request.contextPath}/registro">Regístrate aquí</a>
+                </p>
             </div>
         </div>
     </body>

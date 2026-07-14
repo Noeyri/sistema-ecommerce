@@ -15,26 +15,26 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 /*
- * Perfil integrado del usuario: combina datos relacionales (Usuario +
- * Pedidos, PostgreSQL) con datos no estructurados (Comentarios +
- * Preferencias, MongoDB) usando IntegracionServicio, que ya hace el join
- * por id_usuario entre ambas bases.
- *
- * Reglas de negocio:
- *   - Un Cliente solo puede ver y editar (agregar/eliminar comentarios) su
- *     propio perfil; si intenta ver el de otro usuario, se le redirige a
- *     su propio perfil.
- *   - Un Admin puede ver el perfil de cualquier usuario (parametro "id") y
- *     eliminar cualquier comentario.
- *   - Cada usuario solo puede eliminar sus propios comentarios; el Admin
- *     puede eliminar cualquiera.
- *
- * Rutas:
- *   GET  /perfilUsuario                         -> perfil del usuario logueado
- *   GET  /perfilUsuario?id=..                    -> perfil de un usuario especifico (solo Admin)
- *   POST /perfilUsuario?accion=comentar          -> agrega un comentario
- *   POST /perfilUsuario?accion=eliminarComentario&idComentario=.. -> elimina un comentario propio (o cualquiera si es Admin)
- *
+  Perfil integrado del usuario: combina datos relacionales (Usuario +
+  Pedidos, PostgreSQL) con datos no estructurados (Comentarios +
+  Preferencias, MongoDB) usando IntegracionServicio, que ya hace el join
+  por id_usuario entre ambas bases.
+ 
+  Reglas de negocio:
+    - Un Cliente solo puede ver y editar (agregar/eliminar comentarios) su
+      propio perfil; si intenta ver el de otro usuario, se le redirige a
+      su propio perfil.
+    - Un Admin puede ver el perfil de cualquier usuario (parametro "id") y
+      eliminar cualquier comentario.
+    - Cada usuario solo puede eliminar sus propios comentarios; el Admin
+      puede eliminar cualquiera.
+ 
+  Rutas:
+    GET  /perfilUsuario                         -> perfil del usuario logueado
+    GET  /perfilUsuario?id=..                    -> perfil de un usuario especifico (solo Admin)
+    POST /perfilUsuario?accion=comentar          -> agrega un comentario
+    POST /perfilUsuario?accion=eliminarComentario&idComentario=.. -> elimina un comentario propio (o cualquiera si es Admin)
+ 
  */
 @WebServlet(name = "PerfilUsuarioServlet", urlPatterns = {"/perfilUsuario"})
 public class PerfilUsuarioServlet extends HttpServlet {
@@ -96,6 +96,8 @@ public class PerfilUsuarioServlet extends HttpServlet {
             accion = "comentar";
         }
 
+        boolean preferenciasGuardadas = false;
+
         if ("eliminarComentario".equals(accion)) {
             String idComentario = request.getParameter("idComentario");
             boolean puedeEliminar = usuarioSesion.isAdmin() || idUsuario.equals(usuarioSesion.getIdUsuario());
@@ -128,15 +130,39 @@ public class PerfilUsuarioServlet extends HttpServlet {
                     request.setAttribute("error", "Error al actualizar tus datos: " + e.getMessage());
                 }
             }
+        } else if ("editarPreferencias".equals(accion)) {
+            if (idUsuario.equals(usuarioSesion.getIdUsuario())) {
+                String idioma = request.getParameter("idioma");
+                if (idioma == null || idioma.isBlank()) {
+                    idioma = "ES";
+                }
+                boolean notificaciones = "true".equals(request.getParameter("notificaciones"));
+                // El metodo de pago es una preferencia exclusiva del Cliente;
+                // un Admin no la gestiona (se envia null y el DAO no la toca).
+                String metodoPago = null;
+                if (!usuarioSesion.isAdmin()) {
+                    metodoPago = request.getParameter("metodoPago");
+                    if (metodoPago == null || metodoPago.isBlank()) {
+                        metodoPago = "Efectivo";
+                    }
+                }
+                integracionServicio.actualizarPreferencias(idUsuario, idioma, metodoPago, notificaciones);
+                preferenciasGuardadas = true;
+            }
         } else {
             String comentario = request.getParameter("comentario");
-            // Solo el dueño del perfil puede comentar sobre si mismo (no un Admin en nombre de otro).
-            if (comentario != null && !comentario.isBlank() && idUsuario.equals(usuarioSesion.getIdUsuario())) {
+            if (comentario != null && !comentario.isBlank()
+                    && idUsuario.equals(usuarioSesion.getIdUsuario())
+                    && !usuarioSesion.isAdmin()) {
                 integracionServicio.agregarComentario(idUsuario, comentario.trim());
             }
         }
 
-        response.sendRedirect(request.getContextPath() + "/perfilUsuario?id=" + idUsuario);
+        String redirectUrl = request.getContextPath() + "/perfilUsuario?id=" + idUsuario;
+        if (preferenciasGuardadas) {
+            redirectUrl += "&prefOk=1";
+        }
+        response.sendRedirect(redirectUrl);
     }
 
     private Usuario usuarioEnSesion(HttpServletRequest request) {
@@ -144,11 +170,6 @@ public class PerfilUsuarioServlet extends HttpServlet {
         return (session != null) ? (Usuario) session.getAttribute("usuario") : null;
     }
 
-    /**
-     * Resuelve el id de usuario a mostrar. Un Cliente solo puede ver el
-     * suyo propio (se ignora cualquier "id" que no coincida); un Admin
-     * puede pasar "id" para ver el perfil de otro usuario.
-     */
     private Integer resolverIdUsuario(HttpServletRequest request, Usuario usuarioSesion) {
         String idParam = request.getParameter("id");
         if (idParam != null && !idParam.isBlank() && usuarioSesion.isAdmin()) {

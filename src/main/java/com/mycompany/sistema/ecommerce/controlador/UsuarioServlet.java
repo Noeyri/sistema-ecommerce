@@ -57,6 +57,13 @@ public class UsuarioServlet extends HttpServlet {
                         listar(request, response);
                         return;
                     }
+                    // Un Admin no puede acceder a los datos personales de un
+                    // Cliente para editarlos; solo puede editar cuentas Admin.
+                    if (!usuario.isAdmin()) {
+                        request.setAttribute("error", "No tienes permisos para editar los datos personales de un Cliente.");
+                        listar(request, response);
+                        return;
+                    }
                     request.setAttribute("usuario", usuario);
                     request.getRequestDispatcher("/vistas/usuario/registrarUsuario.jsp")
                             .forward(request, response);
@@ -136,8 +143,25 @@ public class UsuarioServlet extends HttpServlet {
                 integracionServicio.asegurarPerfilMongo(nuevo.getIdUsuario());
 
             } else {
+                int idAEditar = Integer.parseInt(idParam);
+                Usuario objetivo = usuarioDAO.buscarPorId(idAEditar);
+                if (objetivo == null) {
+                    request.setAttribute("error", "No se encontro el usuario a actualizar.");
+                    request.setAttribute("esAltaAdmin", esAltaAdmin);
+                    request.getRequestDispatcher("/vistas/usuario/registrarUsuario.jsp")
+                            .forward(request, response);
+                    return;
+                }
+                // Un Admin no puede editar los datos personales de un Cliente,
+                // solo puede editar otras cuentas Admin.
+                if (!objetivo.isAdmin()) {
+                    request.setAttribute("error", "No tienes permisos para editar los datos personales de un Cliente.");
+                    response.sendRedirect(request.getContextPath() + "/usuarios");
+                    return;
+                }
+
                 Usuario existente = new Usuario();
-                existente.setIdUsuario(Integer.parseInt(idParam));
+                existente.setIdUsuario(idAEditar);
                 existente.setNombre(nombre.trim());
                 existente.setEmail(email.trim());
                 existente.setTelefono(telefono);

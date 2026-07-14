@@ -13,4 +13,6 @@ public interface UsuarioInfoDAO {
     void eliminarComentario(int idUsuario, String idComentario);
 
     void eliminarPorIdUsuario(int idUsuario);
+    
+    void actualizarPreferencias(int idUsuario, String idioma, String metodoPago, boolean notificaciones);
 }

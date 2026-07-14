@@ -2,8 +2,9 @@
 <%@taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ include file="../compartido/header.jsp" %>
 <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
+<c:if test="${param.prefOk == '1'}"><div class="alert alert-success">Preferencias guardadas correctamente.</div></c:if>
 <c:if test="${not empty perfil}">
-    <div class="row g-4">
+    <div class="row g-4 justify-content-center">
         <div class="col-lg-4">
             <div class="card p-3">
                 <h4>${perfil.usuario.nombre}</h4>
@@ -12,12 +13,51 @@
                 <p class="mb-1"><strong>Usuario desde:</strong> ${perfil.usuario.fechaRegistro}</p>
                 <hr>
                 <h6>Preferencias</h6>
-                <p class="mb-1">Idioma: ${perfil.info.preferencias.idioma}</p>
-                <p class="mb-1">Método de pago: ${perfil.info.preferencias.metodoPago}</p>
-                <p class="mb-0">Notificaciones: ${perfil.info.preferencias.notificaciones ? 'Activadas' : 'Desactivadas'}</p>
+                <c:choose>
+                    <c:when test="${esPropio}">
+                        <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}">
+                            <input type="hidden" name="accion" value="editarPreferencias">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>Idioma:</span>
+                                <select name="idioma" class="form-select form-select-sm w-auto">
+                                    <option value="ES" ${perfil.info.preferencias.idioma == 'ES' ? 'selected' : ''}>ES</option>
+                                    <option value="EN" ${perfil.info.preferencias.idioma == 'EN' ? 'selected' : ''}>EN</option>
+                                    <option value="PT" ${perfil.info.preferencias.idioma == 'PT' ? 'selected' : ''}>PT</option>
+                                </select>
+                            </div>
+                            <c:if test="${perfil.usuario.rol != 'Admin'}">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Método de pago:</span>
+                                    <select name="metodoPago" class="form-select form-select-sm w-auto">
+                                        <option value="Efectivo" ${perfil.info.preferencias.metodoPago == 'Efectivo' ? 'selected' : ''}>Efectivo</option>
+                                        <option value="Tarjeta" ${perfil.info.preferencias.metodoPago == 'Tarjeta' ? 'selected' : ''}>Tarjeta</option>
+                                        <option value="Yape" ${perfil.info.preferencias.metodoPago == 'Yape' ? 'selected' : ''}>Yape</option>
+                                    </select>
+                                </div>
+                            </c:if>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span>Notificaciones:</span>
+                                <select name="notificaciones" class="form-select form-select-sm w-auto">
+                                    <option value="true" ${perfil.info.preferencias.notificaciones ? 'selected' : ''}>Activadas</option>
+                                    <option value="false" ${!perfil.info.preferencias.notificaciones ? 'selected' : ''}>Desactivadas</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
+                        </form>
+                    </c:when>
+                    <c:otherwise>
+                        <p class="mb-1">Idioma: ${perfil.info.preferencias.idioma}</p>
+                        <c:if test="${perfil.usuario.rol != 'Admin'}">
+                            <p class="mb-1">Método de pago: ${perfil.info.preferencias.metodoPago}</p>
+                        </c:if>
+                        <p class="mb-0">Notificaciones: ${perfil.info.preferencias.notificaciones ? 'Activadas' : 'Desactivadas'}</p>
+                    </c:otherwise>
+                </c:choose>
             </div>
-            <c:if test="${esPropio}">
-                <div class="card p-3 mt-3">
+        </div>
+        <c:if test="${esPropio}">
+        <div class="col-lg-4">
+                <div class="card p-3">
                     <h6>Editar mis datos</h6>
                     <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}">
                         <input type="hidden" name="accion" value="editarDatos">
@@ -36,21 +76,22 @@
                         <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
                     </form>
                 </div>
-            </c:if>
         </div>
+        </c:if>
+        <c:if test="${perfil.usuario.rol != 'Admin'}">
         <div class="col-lg-8">
-            <div class="card p-3 mb-4">
-                <h5>Pedidos</h5>
-                <table class="table table-sm">
-                    <thead><tr><th>#</th><th>Fecha</th><th>Total</th></tr></thead>
-                    <tbody>
-                        <c:forEach var="p" items="${perfil.pedidos}">
-                            <tr><td>${p.idPedido}</td><td>${p.fechaPedido}</td><td>S/ ${p.total}</td></tr>
-                        </c:forEach>
-                        <c:if test="${empty perfil.pedidos}"><tr><td colspan="3" class="text-muted text-center">Sin pedidos aún.</td></tr></c:if>
-                        </tbody>
-                    </table>
-                </div>
+                <div class="card p-3 mb-4">
+                    <h5>Pedidos</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>#</th><th>Fecha</th><th>Total</th></tr></thead>
+                        <tbody>
+                            <c:forEach var="p" items="${perfil.pedidos}">
+                                <tr><td>${p.idPedido}</td><td>${p.fechaPedido}</td><td>S/ ${p.total}</td></tr>
+                            </c:forEach>
+                            <c:if test="${empty perfil.pedidos}"><tr><td colspan="3" class="text-muted text-center">Sin pedidos aún.</td></tr></c:if>
+                            </tbody>
+                        </table>
+                    </div>
                 <div class="card p-3">
                     <h5>Comentarios</h5>
                     <ul class="list-group mb-3">
@@ -73,7 +114,7 @@
                         <li class="list-group-item text-muted">Sin comentarios todavía.</li>
                         </c:if>
                 </ul>
-                <c:if test="${esPropio}">
+                <c:if test="${esPropio and sessionScope.usuario.rol != 'Admin'}">
                     <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}">
                         <input type="hidden" name="accion" value="comentar">
                         <div class="input-group">
@@ -84,6 +125,7 @@
                 </c:if>
             </div>
         </div>
+        </c:if>
     </div>
 </c:if>
 <%@ include file="../compartido/footer.jsp" %>

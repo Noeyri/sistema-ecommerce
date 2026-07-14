@@ -48,11 +48,10 @@ public class IntegracionServicio {
         usuarioInfoDAO.eliminarComentario(idUsuario, idComentario);
     }
 
-    /**
-     * Crea el documento Mongo para este id_usuario si no existe, con las
-     * preferencias por defecto (idioma ES, metodo_pago Efectivo,
-     * notificaciones false). Idempotente.
-     */
+    public void actualizarPreferencias(int idUsuario, String idioma, String metodoPago, boolean notificaciones) {
+        usuarioInfoDAO.actualizarPreferencias(idUsuario, idioma, metodoPago, notificaciones);
+    }
+
     public void asegurarPerfilMongo(int idUsuario) throws SQLException {
         UsuarioInfo existente = usuarioInfoDAO.buscarPorIdUsuario(idUsuario);
         if (existente != null) {
