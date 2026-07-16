@@ -25,8 +25,10 @@ import java.io.IOException;
  *  - /carrito   -> SOLO Cliente (el Admin no puede comprar).
  *  - /pedidos   -> SOLO Cliente (crear y ver su propio historial). El Admin
  *                  no puede generar ni ver pedidos.
+ *  - /reportes  -> SOLO Admin (une PostgreSQL + MongoDB de todos los
+ *                  clientes; no es informacion que un Cliente deba ver).
  */
-@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos"})
+@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes"})
 public class RolFilter implements Filter {
 
     private static final String[] ACCIONES_ESCRITURA_PRODUCTO = {"nuevo", "editar", "eliminar", "guardar"};
@@ -57,6 +59,11 @@ public class RolFilter implements Filter {
             // Toda la gestion de usuarios (listar, crear, editar, eliminar) es exclusiva del Admin.
             if (!esAdmin) {
                 denegar(res, "Solo un Admin puede gestionar usuarios.");
+                return;
+            }
+        } else if ("/reportes".equals(path)) {
+            if (!esAdmin) {
+                denegar(res, "Solo un Admin puede ver los reportes.");
                 return;
             }
         } else if ("/productos".equals(path)) {

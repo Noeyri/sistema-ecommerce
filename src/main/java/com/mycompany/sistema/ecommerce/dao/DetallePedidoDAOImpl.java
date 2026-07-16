@@ -62,6 +62,31 @@ public class DetallePedidoDAOImpl implements DetallePedidoDAO {
         }
     }
 
+    @Override
+    public List<DetallePedido> unidadesVendidasPorProducto() throws SQLException {
+        // GROUP BY en PostgreSQL: unidades vendidas e ingresos por producto,
+        // ordenado por lo mas vendido primero.
+        String sql = "SELECT pr.id_producto, pr.nombre AS nombre_producto, "
+                + "SUM(d.cantidad) AS total_cantidad, SUM(d.subtotal) AS total_subtotal "
+                + "FROM detalle_pedido d JOIN productos pr ON d.id_producto = pr.id_producto "
+                + "GROUP BY pr.id_producto, pr.nombre "
+                + "ORDER BY total_cantidad DESC";
+        List<DetallePedido> resultado = new ArrayList<>();
+        try (Connection con = ConexionPostgres.obtenerConexion();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                DetallePedido d = new DetallePedido();
+                d.setIdProducto(rs.getInt("id_producto"));
+                d.setNombreProducto(rs.getString("nombre_producto"));
+                d.setCantidad(rs.getInt("total_cantidad"));
+                d.setSubtotal(rs.getBigDecimal("total_subtotal"));
+                resultado.add(d);
+            }
+        }
+        return resultado;
+    }
+
     private DetallePedido mapearDetalle(ResultSet rs) throws SQLException {
         DetallePedido d = new DetallePedido();
         d.setIdDetalle(rs.getInt("id_detalle"));

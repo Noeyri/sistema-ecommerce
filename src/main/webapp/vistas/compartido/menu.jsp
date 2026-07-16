@@ -10,6 +10,7 @@
             <ul class="navbar-nav me-auto">
                 <c:if test="${sessionScope.usuario.rol == 'Admin'}">
                     <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/usuarios">Usuarios</a></li>
+                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/reportes">Reportes</a></li>
                 </c:if>
                 <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/productos">Productos</a></li>
                 <c:if test="${sessionScope.usuario.rol != 'Admin'}">

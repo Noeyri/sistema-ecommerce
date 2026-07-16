@@ -11,4 +11,7 @@ public interface DetallePedidoDAO {
     void insertar(DetallePedido detalle) throws SQLException;
 
     void eliminarPorPedido(int idPedido) throws SQLException;
+
+    // Agregacion SQL (GROUP BY) para el reporte de productos mas vendidos.
+    List<DetallePedido> unidadesVendidasPorProducto() throws SQLException;
 }

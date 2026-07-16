@@ -17,7 +17,7 @@ public class ConexionPostgres {
                 + ":" + ConfigLoader.get("db.postgres.port", "5432")
                 + "/" + ConfigLoader.get("db.postgres.database", "ecommerce");
         USUARIO = ConfigLoader.get("db.postgres.user", "postgres");
-        PASSWORD = ConfigLoader.get("db.postgres.password", "admin");
+        PASSWORD = ConfigLoader.get("db.postgres.password", "1234");
 
         try {
             Class.forName("org.postgresql.Driver");
