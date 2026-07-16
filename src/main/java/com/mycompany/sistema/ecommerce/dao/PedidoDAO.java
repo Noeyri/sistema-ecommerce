@@ -15,4 +15,6 @@ public interface PedidoDAO {
     void insertar(Pedido pedido) throws SQLException;
 
     void eliminar(int idPedido) throws SQLException;
+
+    void actualizarEstado(int idPedido, String estado) throws SQLException;
 }

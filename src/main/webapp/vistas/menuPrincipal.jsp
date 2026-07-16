@@ -33,16 +33,23 @@
                 </div>
             </a>
         </div>
-        <div class="col-md-3">
-            <a href="${pageContext.request.contextPath}/pedidos" class="dashboard-card text-decoration-none">
-                <div class="card h-100 text-center p-4">
-                    <div class="dashboard-icon">🧾</div>
-                    <h5>Pedidos</h5>
-                    <p class="text-muted small">Historial de tus pedidos</p>
-                </div>
-            </a>
-        </div>
     </c:if>
+    <div class="col-md-3">
+        <a href="${pageContext.request.contextPath}/pedidos" class="dashboard-card text-decoration-none">
+            <div class="card h-100 text-center p-4">
+                <div class="dashboard-icon">🧾</div>
+                <h5>Pedidos</h5>
+                <c:choose>
+                    <c:when test="${sessionScope.usuario.rol == 'Admin'}">
+                        <p class="text-muted small">Confirma y entrega los pedidos</p>
+                    </c:when>
+                    <c:otherwise>
+                        <p class="text-muted small">Historial de tus pedidos</p>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+        </a>
+    </div>
     <div class="col-md-3">
         <a href="${pageContext.request.contextPath}/perfilUsuario" class="dashboard-card text-decoration-none">
             <div class="card h-100 text-center p-4">

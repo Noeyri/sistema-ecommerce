@@ -15,8 +15,8 @@
                 <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/productos">Productos</a></li>
                 <c:if test="${sessionScope.usuario.rol != 'Admin'}">
                     <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/carrito">Carrito</a></li>
-                    <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/pedidos">Pedidos</a></li>
                 </c:if>
+                <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/pedidos">Pedidos</a></li>
                 <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/perfilUsuario">Mi perfil</a></li>
             </ul>
             <c:if test="${not empty sessionScope.usuario}">

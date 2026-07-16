@@ -3,6 +3,7 @@ package com.mycompany.sistema.ecommerce.controlador;
 import com.mycompany.sistema.ecommerce.dao.UsuarioDAO;
 import com.mycompany.sistema.ecommerce.dao.UsuarioDAOImpl;
 import com.mycompany.sistema.ecommerce.modelo.Usuario;
+import com.mycompany.sistema.ecommerce.modelo.UsuarioInfo;
 import com.mycompany.sistema.ecommerce.servicio.IntegracionServicio;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -66,6 +67,14 @@ public class PerfilUsuarioServlet extends HttpServlet {
             } else {
                 request.setAttribute("perfil", perfil);
                 request.setAttribute("esPropio", idUsuario.equals(usuarioSesion.getIdUsuario()));
+
+                java.util.Map<Integer, java.util.List<UsuarioInfo.Comentario>> comentariosPorPedido = new java.util.LinkedHashMap<>();
+                for (UsuarioInfo.Comentario c : perfil.getInfo().getComentarios()) {
+                    comentariosPorPedido
+                            .computeIfAbsent(c.getIdPedido(), k -> new java.util.ArrayList<>())
+                            .add(c);
+                }
+                request.setAttribute("comentariosPorPedido", comentariosPorPedido);
             }
         } catch (SQLException e) {
             request.setAttribute("error", "Error al cargar el perfil: " + e.getMessage());
@@ -151,10 +160,19 @@ public class PerfilUsuarioServlet extends HttpServlet {
             }
         } else {
             String comentario = request.getParameter("comentario");
+            String idPedidoParam = request.getParameter("idPedido");
             if (comentario != null && !comentario.isBlank()
+                    && idPedidoParam != null && !idPedidoParam.isBlank()
                     && idUsuario.equals(usuarioSesion.getIdUsuario())
                     && !usuarioSesion.isAdmin()) {
-                integracionServicio.agregarComentario(idUsuario, comentario.trim());
+                try {
+                    int idPedido = Integer.parseInt(idPedidoParam);
+                    integracionServicio.agregarComentario(idUsuario, idPedido, comentario.trim());
+                } catch (NumberFormatException e) {
+                    request.setAttribute("error", "Pedido invalido.");
+                } catch (SQLException e) {
+                    request.setAttribute("error", "Error al agregar el comentario: " + e.getMessage());
+                }
             }
         }
 

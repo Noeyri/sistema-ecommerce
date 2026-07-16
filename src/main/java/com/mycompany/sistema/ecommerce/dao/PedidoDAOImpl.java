@@ -13,7 +13,7 @@ import java.util.List;
 public class PedidoDAOImpl implements PedidoDAO {
 
     private static final String SELECT_BASE =
-            "SELECT p.id_pedido, p.id_usuario, p.fecha_pedido, p.total, c.nombre AS nombre_usuario "
+            "SELECT p.id_pedido, p.id_usuario, p.fecha_pedido, p.total, p.estado, c.nombre AS nombre_usuario "
             + "FROM pedidos p JOIN usuarios c ON p.id_usuario = c.id_usuario ";
 
     @Override
@@ -89,12 +89,24 @@ public class PedidoDAOImpl implements PedidoDAO {
         }
     }
 
+    @Override
+    public void actualizarEstado(int idPedido, String estado) throws SQLException {
+        String sql = "UPDATE pedidos SET estado = ? WHERE id_pedido = ?";
+        try (Connection con = ConexionPostgres.obtenerConexion();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, estado);
+            ps.setInt(2, idPedido);
+            ps.executeUpdate();
+        }
+    }
+
     private Pedido mapearPedido(ResultSet rs) throws SQLException {
         Pedido p = new Pedido();
         p.setIdPedido(rs.getInt("id_pedido"));
         p.setIdUsuario(rs.getInt("id_usuario"));
         p.setFechaPedido(rs.getObject("fecha_pedido", java.time.LocalDate.class));
         p.setTotal(rs.getBigDecimal("total"));
+        p.setEstado(rs.getString("estado"));
         p.setNombreUsuario(rs.getString("nombre_usuario"));
         return p;
     }

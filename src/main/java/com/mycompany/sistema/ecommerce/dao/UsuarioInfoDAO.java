@@ -8,7 +8,7 @@ public interface UsuarioInfoDAO {
 
     void guardar(UsuarioInfo info);
 
-    void agregarComentario(int idUsuario, String texto);
+    void agregarComentario(int idUsuario, int idPedido, String texto);
 
     void eliminarComentario(int idUsuario, String idComentario);
 

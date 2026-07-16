@@ -42,9 +42,10 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
     }
 
     @Override
-    public void agregarComentario(int idUsuario, String texto) {
+    public void agregarComentario(int idUsuario, int idPedido, String texto) {
         String idComentario = java.util.UUID.randomUUID().toString();
         Document nuevoComentario = new Document("id", idComentario)
+                .append("idPedido", idPedido)
                 .append("texto", texto)
                 .append("fecha", new Date());
         Bson filtro = eq("id_usuario", idUsuario);
@@ -53,7 +54,7 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
 
         if (modificados == 0) {
             UsuarioInfo info = new UsuarioInfo(idUsuario);
-            info.getComentarios().add(new UsuarioInfo.Comentario(idComentario, texto, LocalDate.now()));
+            info.getComentarios().add(new UsuarioInfo.Comentario(idComentario, idPedido, texto, LocalDate.now()));
             guardar(info);
         }
     }
@@ -102,7 +103,7 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
                 if (id == null) {
                     id = java.util.UUID.randomUUID().toString();
                 }
-                comentarios.add(new UsuarioInfo.Comentario(id, c.getString("texto"), convertirAFecha(c.get("fecha"))));
+                comentarios.add(new UsuarioInfo.Comentario(id, obtenerIdPedido(c), c.getString("texto"), convertirAFecha(c.get("fecha"))));
             }
             info.setComentarios(comentarios);
         }
@@ -122,6 +123,7 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
         for (UsuarioInfo.Comentario c : info.getComentarios()) {
             String id = (c.getId() != null) ? c.getId() : java.util.UUID.randomUUID().toString();
             comentarios.add(new Document("id", id)
+                    .append("idPedido", c.getIdPedido())
                     .append("texto", c.getTexto())
                     .append("fecha", convertirADate(c.getFecha())));
         }
@@ -132,6 +134,11 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
         return new Document("id_usuario", info.getIdUsuario())
                 .append("comentarios", comentarios)
                 .append("preferencias", preferencias);
+    }
+
+    private int obtenerIdPedido(Document c) {
+        Integer idPedido = c.getInteger("idPedido");
+        return (idPedido != null) ? idPedido : 0;
     }
 
     private LocalDate convertirAFecha(Object valor) {

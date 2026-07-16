@@ -7,10 +7,15 @@ import java.util.List;
 
 public class Pedido {
 
+    public static final String PENDIENTE = "PENDIENTE";
+    public static final String PROCESANDO = "PROCESANDO";
+    public static final String ENTREGADO = "ENTREGADO";
+
     private int idPedido;
     private int idUsuario;
     private LocalDate fechaPedido;
     private BigDecimal total;
+    private String estado = PENDIENTE;
     private List<DetallePedido> detalles = new ArrayList<>();
     private String nombreUsuario; // conveniencia para listaPedidos.jsp
 
@@ -38,6 +43,8 @@ public class Pedido {
     public void setFechaPedido(LocalDate fechaPedido) { this.fechaPedido = fechaPedido; }
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
     public List<DetallePedido> getDetalles() { return detalles; }
     public void setDetalles(List<DetallePedido> detalles) { this.detalles = detalles; }
     public String getNombreUsuario() { return nombreUsuario; }
@@ -45,6 +52,6 @@ public class Pedido {
 
     @Override
     public String toString() {
-        return "Pedido{idPedido=" + idPedido + ", idUsuario=" + idUsuario + ", total=" + total + "}";
+        return "Pedido{idPedido=" + idPedido + ", idUsuario=" + idUsuario + ", total=" + total + ", estado=" + estado + "}";
     }
 }

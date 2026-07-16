@@ -1,27 +1,85 @@
 [
-  {
-    "id_usuario": 1,
-    "comentarios": [],
-    "preferencias": {
-      "idioma": "ES",
-      "metodo_pago": "Tarjeta",
-      "notificaciones": true
-    }
+{
+  "_id": {
+    "$oid": "6a50050ca07aa941d4a386a1"
   },
-  {
-    "id_usuario": 2,
-    "comentarios": [
-      {
-        "texto": "Excelente servicio",
-        "fecha": {
-          "$date": "2026-07-09T00:00:00Z"
-        }
+  "id_usuario": 1,
+  "comentarios": [
+    {
+      "id": "c3a1f9d2-1b4e-4a6f-8c2d-7e5a9b0f1234",
+      "idPedido": 1,
+      "texto": "",
+      "fecha": {
+        "$date": "2025-03-28T00:00:00.000Z"
       }
-    ],
-    "preferencias": {
-      "idioma": "ES",
-      "metodo_pago": "Efectivo",
-      "notificaciones": false
     }
+  ],
+  "preferencias": {
+    "idioma": "ES",
+    "metodo_pago": "Tarjeta",
+    "notificaciones": true
   }
+},
+{
+  "_id": {
+    "$oid": "6a50050ca07aa941d4a386a2"
+  },
+  "id_usuario": 2,
+  "comentarios": [
+    {
+      "id": "b1e6a0a2-6e21-4d3e-9a3a-2f1c7e9d4a11",
+      "idPedido": 2,
+      "texto": "Excelente servicio",
+      "fecha": {
+        "$date": "2026-07-09T00:00:00.000Z"
+      }
+    }
+  ],
+  "preferencias": {
+    "idioma": "ES",
+    "metodo_pago": "Efectivo",
+    "notificaciones": false
+  }
+},
+{
+  "_id": {
+    "$oid": "6a50110aefda266415bf8d03"
+  },
+  "id_usuario": 3,
+  "comentarios": [
+    {
+      "id": "def4c51a-3226-4f67-a703-3b9e273828b3",
+      "idPedido": 6,
+      "texto": "Hola",
+      "fecha": {
+        "$date": "2026-07-14T01:55:38.242Z"
+      }
+    },
+    {
+      "id": "a9707fc8-07b3-4910-bc8a-ce435f0c2c38",
+      "idPedido": 6,
+      "texto": "Esta bien",
+      "fecha": {
+        "$date": "2026-07-16T21:38:47.136Z"
+      }
+    }
+  ],
+  "preferencias": {
+    "idioma": "EN",
+    "metodo_pago": "Tarjeta",
+    "notificaciones": true
+  }
+},
+{
+  "_id": {
+    "$oid": "6a502924efda266415bf8d04"
+  },
+  "id_usuario": 4,
+  "comentarios": [],
+  "preferencias": {
+    "idioma": "ES",
+    "metodo_pago": "Efectivo",
+    "notificaciones": false
+  }
+}
 ]

@@ -17,19 +17,25 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 /*
- * Historial de pedidos del Cliente (tablas PostgreSQL "pedidos" y
- * "detalle_pedido"). La creacion de pedidos ahora se hace desde el
- * Carrito (ver CarritoServlet); este servlet solo lista, muestra el
- * detalle y permite eliminar los pedidos DEL PROPIO cliente en sesion.
+ * Historial y seguimiento de pedidos (tablas PostgreSQL "pedidos" y
+ * "detalle_pedido"). La creacion de pedidos se hace desde el Carrito (ver
+ * CarritoServlet); este servlet lista, muestra el detalle, permite al
+ * Cliente eliminar sus propios pedidos pendientes, y permite al Admin
+ * avanzar el estado de cualquier pedido.
  *
- * Protegido por RolFilter: solo un Cliente (no Admin) puede llegar aca,
- * y cada accion valida ademas que el pedido pertenezca al usuario en
- * sesion, para que nadie pueda ver o borrar pedidos ajenos por URL.
+ * Ciclo de vida del pedido: PENDIENTE -> PROCESANDO -> ENTREGADO. Solo
+ * cuando esta ENTREGADO el Cliente puede comentar sobre ese pedido en su
+ * perfil (ver IntegracionServicio.agregarComentario).
+ *
+ * Protegido por RolFilter: solo un usuario logueado (Cliente o Admin)
+ * puede llegar aca; las reglas finas de que accion puede hacer cada rol
+ * se validan aca mismo.
  *
  * Rutas:
- *   GET  /pedidos                        -> lista los pedidos del cliente en sesion
- *   GET  /pedidos?accion=detalle&id=..   -> detalle de un pedido propio
- *   GET  /pedidos?accion=eliminar&id=..  -> elimina un pedido propio
+ *   GET  /pedidos                                  -> Cliente: sus pedidos. Admin: todos los pedidos.
+ *   GET  /pedidos?accion=detalle&id=..              -> detalle de un pedido (propio si es Cliente; cualquiera si es Admin)
+ *   GET  /pedidos?accion=eliminar&id=..             -> el Cliente elimina un pedido propio (solo si esta PENDIENTE)
+ *   POST /pedidos?accion=actualizarEstado&id=..&nuevoEstado=.. -> el Admin avanza el estado de un pedido
  */
 @WebServlet(name = "PedidoServlet", urlPatterns = {"/pedidos"})
 public class PedidoServlet extends HttpServlet {
@@ -55,9 +61,17 @@ public class PedidoServlet extends HttpServlet {
         try {
             switch (accion) {
                 case "eliminar": {
+                    // Eliminar es exclusivo del Cliente sobre sus propios
+                    // pedidos, y solo mientras siguen PENDIENTES (una vez
+                    // que el Admin empieza a procesarlo ya no se borra).
+                    if (usuarioSesion.isAdmin()) {
+                        response.sendRedirect(request.getContextPath() + "/pedidos");
+                        return;
+                    }
                     int idEliminar = Integer.parseInt(request.getParameter("id"));
                     Pedido pedido = pedidoDAO.buscarPorId(idEliminar);
-                    if (pedido != null && pedido.getIdUsuario() == usuarioSesion.getIdUsuario()) {
+                    if (pedido != null && pedido.getIdUsuario() == usuarioSesion.getIdUsuario()
+                            && Pedido.PENDIENTE.equals(pedido.getEstado())) {
                         detalleDAO.eliminarPorPedido(idEliminar);
                         pedidoDAO.eliminar(idEliminar);
                     }
@@ -68,7 +82,9 @@ public class PedidoServlet extends HttpServlet {
                 case "detalle": {
                     int idPedido = Integer.parseInt(request.getParameter("id"));
                     Pedido pedido = pedidoDAO.buscarPorId(idPedido);
-                    if (pedido == null || pedido.getIdUsuario() != usuarioSesion.getIdUsuario()) {
+                    boolean puedeVer = pedido != null
+                            && (usuarioSesion.isAdmin() || pedido.getIdUsuario() == usuarioSesion.getIdUsuario());
+                    if (!puedeVer) {
                         request.setAttribute("error", "No se encontro el pedido solicitado.");
                         listar(request, response, usuarioSesion);
                         return;
@@ -94,10 +110,60 @@ public class PedidoServlet extends HttpServlet {
         }
     }
 
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        Usuario usuarioSesion = usuarioEnSesion(request);
+        if (usuarioSesion == null) {
+            response.sendRedirect(request.getContextPath() + "/vistas/login.jsp");
+            return;
+        }
+
+        String accion = request.getParameter("accion");
+
+        // Avanzar el estado de un pedido es exclusivo del Admin.
+        if ("actualizarEstado".equals(accion) && usuarioSesion.isAdmin()) {
+            try {
+                int idPedido = Integer.parseInt(request.getParameter("id"));
+                String nuevoEstado = request.getParameter("nuevoEstado");
+                Pedido pedido = pedidoDAO.buscarPorId(idPedido);
+
+                if (pedido != null && esTransicionValida(pedido.getEstado(), nuevoEstado)) {
+                    pedidoDAO.actualizarEstado(idPedido, nuevoEstado);
+                } else {
+                    request.setAttribute("error", "No se pudo actualizar el estado del pedido.");
+                }
+            } catch (NumberFormatException e) {
+                request.setAttribute("error", "Id invalido.");
+            } catch (SQLException e) {
+                request.setAttribute("error", "Error al actualizar el estado: " + e.getMessage());
+            }
+        }
+
+        response.sendRedirect(request.getContextPath() + "/pedidos");
+    }
+
+    /*
+       El estado solo avanza de a un paso, en orden: PENDIENTE ->
+       PROCESANDO -> ENTREGADO. No se permite saltar pasos ni retroceder.
+     */
+    private boolean esTransicionValida(String estadoActual, String nuevoEstado) {
+        if (nuevoEstado == null) {
+            return false;
+        }
+        return (Pedido.PENDIENTE.equals(estadoActual) && Pedido.PROCESANDO.equals(nuevoEstado))
+                || (Pedido.PROCESANDO.equals(estadoActual) && Pedido.ENTREGADO.equals(nuevoEstado));
+    }
+
     private void listar(HttpServletRequest request, HttpServletResponse response, Usuario usuarioSesion)
             throws ServletException, IOException {
         try {
-            request.setAttribute("pedidos", pedidoDAO.listarPorUsuario(usuarioSesion.getIdUsuario()));
+            if (usuarioSesion.isAdmin()) {
+                request.setAttribute("pedidos", pedidoDAO.listarTodos());
+            } else {
+                request.setAttribute("pedidos", pedidoDAO.listarPorUsuario(usuarioSesion.getIdUsuario()));
+            }
         } catch (SQLException e) {
             request.setAttribute("error", "Error al listar pedidos: " + e.getMessage());
         }

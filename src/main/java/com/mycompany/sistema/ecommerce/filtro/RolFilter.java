@@ -23,8 +23,12 @@ import java.io.IOException;
  *  - /productos -> lectura libre para autenticados; altas/ediciones/bajas
  *                  (accion=nuevo|editar|eliminar|guardar o POST) solo Admin.
  *  - /carrito   -> SOLO Cliente (el Admin no puede comprar).
- *  - /pedidos   -> SOLO Cliente (crear y ver su propio historial). El Admin
- *                  no puede generar ni ver pedidos.
+ *  - /pedidos   -> Cliente: crea (via carrito), ve y elimina sus propios
+ *                  pedidos pendientes. Admin: ve TODOS los pedidos y
+ *                  actualiza su estado (Pendiente -> Procesando ->
+ *                  Entregado); no puede crear ni eliminar pedidos. El
+ *                  detalle fino de que puede hacer cada rol se valida
+ *                  dentro de PedidoServlet.
  *  - /reportes  -> SOLO Admin (une PostgreSQL + MongoDB de todos los
  *                  clientes; no es informacion que un Cliente deba ver).
  */
@@ -80,10 +84,18 @@ public class RolFilter implements Filter {
                 denegar(res, "No tienes permisos para modificar productos. Se requiere rol Admin.");
                 return;
             }
-        } else if ("/carrito".equals(path) || "/pedidos".equals(path)) {
-            // Solo el Cliente puede usar el carrito y generar/ver pedidos.
+        } else if ("/carrito".equals(path)) {
+            // Solo el Cliente puede usar el carrito.
             if (!esCliente) {
-                denegar(res, "Solo un Cliente puede realizar pedidos.");
+                denegar(res, "Solo un Cliente puede usar el carrito.");
+                return;
+            }
+        } else if ("/pedidos".equals(path)) {
+            // Cliente y Admin pueden entrar, las acciones especificas de
+            // cada rol (crear/eliminar vs actualizar estado) se validan
+            // dentro de PedidoServlet.
+            if (usuario == null) {
+                denegar(res, "Debes iniciar sesion para ver los pedidos.");
                 return;
             }
         }

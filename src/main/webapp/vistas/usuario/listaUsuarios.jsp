@@ -5,6 +5,7 @@
     <h2>Usuarios</h2>
     <div>
         <c:if test="${sessionScope.usuario.rol == 'Admin'}">
+            <a href="${pageContext.request.contextPath}/usuarios?accion=nuevo" class="btn btn-primary me-2">+ Nuevo Cliente</a>
             <a href="${pageContext.request.contextPath}/usuarios?accion=crearAdmin" class="btn btn-dark">+ Nuevo Admin</a>
         </c:if>
     </div>

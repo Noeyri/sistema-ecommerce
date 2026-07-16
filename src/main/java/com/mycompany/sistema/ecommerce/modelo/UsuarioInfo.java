@@ -26,26 +26,31 @@ public class UsuarioInfo {
 
     public static class Comentario {
         private String id;
+        private int idPedido;
         private String texto;
         private LocalDate fecha;
 
         public Comentario() {
         }
 
-        public Comentario(String texto, LocalDate fecha) {
+        public Comentario(int idPedido, String texto, LocalDate fecha) {
             this.id = java.util.UUID.randomUUID().toString();
+            this.idPedido = idPedido;
             this.texto = texto;
             this.fecha = fecha;
         }
 
-        public Comentario(String id, String texto, LocalDate fecha) {
+        public Comentario(String id, int idPedido, String texto, LocalDate fecha) {
             this.id = id;
+            this.idPedido = idPedido;
             this.texto = texto;
             this.fecha = fecha;
         }
 
         public String getId() { return id; }
         public void setId(String id) { this.id = id; }
+        public int getIdPedido() { return idPedido; }
+        public void setIdPedido(int idPedido) { this.idPedido = idPedido; }
         public String getTexto() { return texto; }
         public void setTexto(String texto) { this.texto = texto; }
         public LocalDate getFecha() { return fecha; }

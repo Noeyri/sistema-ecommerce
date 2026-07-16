@@ -80,50 +80,71 @@
         </c:if>
         <c:if test="${perfil.usuario.rol != 'Admin'}">
         <div class="col-lg-8">
-                <div class="card p-3 mb-4">
-                    <h5>Pedidos</h5>
-                    <table class="table table-sm">
-                        <thead><tr><th>#</th><th>Fecha</th><th>Total</th></tr></thead>
-                        <tbody>
-                            <c:forEach var="p" items="${perfil.pedidos}">
-                                <tr><td>${p.idPedido}</td><td>${p.fechaPedido}</td><td>S/ ${p.total}</td></tr>
-                            </c:forEach>
-                            <c:if test="${empty perfil.pedidos}"><tr><td colspan="3" class="text-muted text-center">Sin pedidos aún.</td></tr></c:if>
-                            </tbody>
-                        </table>
-                    </div>
                 <div class="card p-3">
-                    <h5>Comentarios</h5>
-                    <ul class="list-group mb-3">
-                    <c:forEach var="com" items="${perfil.info.comentarios}">
-                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                            <div>
-                                <span>${com.texto}</span>
-                                <small class="text-muted d-block">${com.fecha}</small>
+                    <h5>Pedidos y comentarios</h5>
+                    <c:forEach var="p" items="${perfil.pedidos}">
+                        <div class="border rounded p-2 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>Pedido #${p.idPedido}</strong>
+                                    <span class="text-muted">— ${p.fechaPedido}</span>
+                                    <c:choose>
+                                        <c:when test="${p.estado == 'PENDIENTE'}">
+                                            <span class="badge bg-warning text-dark">Pendiente</span>
+                                        </c:when>
+                                        <c:when test="${p.estado == 'PROCESANDO'}">
+                                            <span class="badge bg-info text-dark">Procesando</span>
+                                        </c:when>
+                                        <c:when test="${p.estado == 'ENTREGADO'}">
+                                            <span class="badge bg-success">Entregado</span>
+                                        </c:when>
+                                    </c:choose>
+                                </div>
+                                <div>S/ ${p.total}</div>
                             </div>
-                            <c:if test="${esPropio or sessionScope.usuario.rol == 'Admin'}">
-                                <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}" onsubmit="return confirm('¿Eliminar este comentario?');">
-                                    <input type="hidden" name="accion" value="eliminarComentario">
-                                    <input type="hidden" name="idComentario" value="${com.id}">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
+                            <ul class="list-group mb-2">
+                                <c:forEach var="com" items="${comentariosPorPedido[p.idPedido]}">
+                                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <span>${com.texto}</span>
+                                            <small class="text-muted d-block">${com.fecha}</small>
+                                        </div>
+                                        <c:if test="${esPropio or sessionScope.usuario.rol == 'Admin'}">
+                                            <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}" onsubmit="return confirm('¿Eliminar este comentario?');">
+                                                <input type="hidden" name="accion" value="eliminarComentario">
+                                                <input type="hidden" name="idComentario" value="${com.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </form>
+                                        </c:if>
+                                    </li>
+                                </c:forEach>
+                                <c:if test="${empty comentariosPorPedido[p.idPedido]}">
+                                    <li class="list-group-item text-muted">Sin comentarios en este pedido todavía.</li>
+                                </c:if>
+                            </ul>
+                            <c:if test="${esPropio and sessionScope.usuario.rol != 'Admin'}">
+                                <c:choose>
+                                    <c:when test="${p.estado == 'ENTREGADO'}">
+                                        <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}">
+                                            <input type="hidden" name="accion" value="comentar">
+                                            <input type="hidden" name="idPedido" value="${p.idPedido}">
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" name="comentario" class="form-control" placeholder="Comentar este pedido..." required>
+                                                <button class="btn btn-primary" type="submit">Enviar</button>
+                                            </div>
+                                        </form>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <small class="text-muted">Podrás comentar este pedido cuando sea marcado como entregado.</small>
+                                    </c:otherwise>
+                                </c:choose>
                             </c:if>
-                        </li>
-                    </c:forEach>
-                    <c:if test="${empty perfil.info.comentarios}">
-                        <li class="list-group-item text-muted">Sin comentarios todavía.</li>
-                        </c:if>
-                </ul>
-                <c:if test="${esPropio and sessionScope.usuario.rol != 'Admin'}">
-                    <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}">
-                        <input type="hidden" name="accion" value="comentar">
-                        <div class="input-group">
-                            <input type="text" name="comentario" class="form-control" placeholder="Escribe un comentario..." required>
-                            <button class="btn btn-primary" type="submit">Enviar</button>
                         </div>
-                    </form>
-                </c:if>
-            </div>
+                    </c:forEach>
+                    <c:if test="${empty perfil.pedidos}">
+                        <p class="text-muted text-center">Sin pedidos aún.</p>
+                    </c:if>
+                </div>
         </div>
         </c:if>
     </div>

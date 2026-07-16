@@ -40,8 +40,18 @@ public class IntegracionServicio {
         usuarioInfoDAO.eliminarPorIdUsuario(idUsuario);
     }
 
-    public void agregarComentario(int idUsuario, String texto) {
-        usuarioInfoDAO.agregarComentario(idUsuario, texto);
+    public void agregarComentario(int idUsuario, int idPedido, String texto) throws SQLException {
+        Pedido pedido = pedidoDAO.buscarPorId(idPedido);
+        if (pedido == null || pedido.getIdUsuario() != idUsuario) {
+            // El pedido no existe o no pertenece a este usuario: se ignora.
+            return;
+        }
+        if (!Pedido.ENTREGADO.equals(pedido.getEstado())) {
+            // Solo se puede comentar un pedido una vez que el Admin lo
+            // marco como entregado.
+            return;
+        }
+        usuarioInfoDAO.agregarComentario(idUsuario, idPedido, texto);
     }
 
     public void eliminarComentario(int idUsuario, String idComentario) {

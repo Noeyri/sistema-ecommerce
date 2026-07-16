@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS pedidos (
     id_usuario      INTEGER NOT NULL,
     fecha_pedido    DATE NOT NULL DEFAULT CURRENT_DATE,
     total           NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (total >= 0),
+    estado          VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE'
+                    CHECK (estado IN ('PENDIENTE', 'PROCESANDO', 'ENTREGADO')),
     CONSTRAINT fk_pedido_usuario
         FOREIGN KEY (id_usuario)
         REFERENCES usuarios (id_usuario)
@@ -44,6 +46,14 @@ CREATE TABLE IF NOT EXISTS detalle_pedido (
         REFERENCES productos (id_producto)
         ON DELETE RESTRICT
 );
+
+-- Migracion para bases ya existentes (creadas antes de agregar el
+-- seguimiento de estado del pedido). Si la tabla "pedidos" ya existia sin
+-- esta columna, esto la agrega sin tocar los datos; si la tabla se acaba
+-- de crear con el CREATE TABLE de arriba, este bloque no hace nada.
+ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE';
+ALTER TABLE pedidos DROP CONSTRAINT IF EXISTS pedidos_estado_check;
+ALTER TABLE pedidos ADD CONSTRAINT pedidos_estado_check CHECK (estado IN ('PENDIENTE', 'PROCESANDO', 'ENTREGADO'));
 
 -- Índices para las columnas usadas en JOIN / búsquedas frecuentes
 CREATE INDEX IF NOT EXISTS idx_pedidos_usuario
