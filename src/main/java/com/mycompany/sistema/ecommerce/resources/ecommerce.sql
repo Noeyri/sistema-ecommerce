@@ -104,3 +104,10 @@ VALUES (
 SELECT * FROM usuarios;
 SELECT * FROM pedidos;
 SELECT * FROM detalle_pedido;
+
+UPDATE pedidos SET estado = 'ENTREGADO' WHERE id_pedido =1;
+UPDATE pedidos SET estado = 'ENTREGADO' WHERE id_pedido =2;
+UPDATE pedidos SET estado = 'ENTREGADO' WHERE id_pedido =3;
+UPDATE pedidos SET estado = 'ENTREGADO' WHERE id_pedido =4;
+UPDATE pedidos SET estado = 'ENTREGADO' WHERE id_pedido =5;
+UPDATE pedidos SET estado = 'ENTREGADO' WHERE id_pedido =6;

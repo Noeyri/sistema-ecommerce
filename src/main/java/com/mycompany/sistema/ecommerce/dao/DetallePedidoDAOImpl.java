@@ -62,15 +62,55 @@ public class DetallePedidoDAOImpl implements DetallePedidoDAO {
         }
     }
 
+    // Consultas del reporte unificado de "Productos" (LEFT JOIN desde
+    // productos para incluir tambien los que aun no se vendieron). Se
+    // exponen como constantes publicas para que ExportServlet pueda
+    // reutilizar el MISMO texto en el archivo .sql exportado, sin
+    // duplicar la consulta y arriesgarse a que queden desincronizadas.
+    public static final String SQL_VENTAS_TOTAL =
+            "SELECT pr.id_producto, pr.nombre AS nombre_producto, "
+            + "COALESCE(SUM(d.cantidad), 0) AS total_cantidad, "
+            + "COALESCE(SUM(d.subtotal), 0) AS total_subtotal "
+            + "FROM productos pr "
+            + "LEFT JOIN detalle_pedido d ON d.id_producto = pr.id_producto "
+            + "GROUP BY pr.id_producto, pr.nombre "
+            + "ORDER BY pr.nombre";
+
+    public static final String SQL_VENTAS_MAS_VENDIDOS =
+            "SELECT pr.id_producto, pr.nombre AS nombre_producto, "
+            + "COALESCE(SUM(d.cantidad), 0) AS total_cantidad, "
+            + "COALESCE(SUM(d.subtotal), 0) AS total_subtotal "
+            + "FROM productos pr "
+            + "LEFT JOIN detalle_pedido d ON d.id_producto = pr.id_producto "
+            + "GROUP BY pr.id_producto, pr.nombre "
+            + "ORDER BY total_cantidad DESC "
+            + "LIMIT 3";
+
+    public static final String SQL_VENTAS_MENOS_VENDIDOS =
+            "SELECT pr.id_producto, pr.nombre AS nombre_producto, "
+            + "COALESCE(SUM(d.cantidad), 0) AS total_cantidad, "
+            + "COALESCE(SUM(d.subtotal), 0) AS total_subtotal "
+            + "FROM productos pr "
+            + "LEFT JOIN detalle_pedido d ON d.id_producto = pr.id_producto "
+            + "GROUP BY pr.id_producto, pr.nombre "
+            + "ORDER BY total_cantidad ASC "
+            + "LIMIT 3";
+
     @Override
-    public List<DetallePedido> unidadesVendidasPorProducto() throws SQLException {
-        // GROUP BY en PostgreSQL: unidades vendidas e ingresos por producto,
-        // ordenado por lo mas vendido primero.
-        String sql = "SELECT pr.id_producto, pr.nombre AS nombre_producto, "
-                + "SUM(d.cantidad) AS total_cantidad, SUM(d.subtotal) AS total_subtotal "
-                + "FROM detalle_pedido d JOIN productos pr ON d.id_producto = pr.id_producto "
-                + "GROUP BY pr.id_producto, pr.nombre "
-                + "ORDER BY total_cantidad DESC";
+    public List<DetallePedido> ventasPorProducto(String vista) throws SQLException {
+        String sql;
+        switch (vista == null ? "total" : vista) {
+            case "mas":
+                sql = SQL_VENTAS_MAS_VENDIDOS;
+                break;
+            case "menos":
+                sql = SQL_VENTAS_MENOS_VENDIDOS;
+                break;
+            case "total":
+            default:
+                sql = SQL_VENTAS_TOTAL;
+                break;
+        }
         List<DetallePedido> resultado = new ArrayList<>();
         try (Connection con = ConexionPostgres.obtenerConexion();
                 PreparedStatement ps = con.prepareStatement(sql);

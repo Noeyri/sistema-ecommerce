@@ -15,4 +15,10 @@ public interface UsuarioInfoDAO {
     void eliminarPorIdUsuario(int idUsuario);
     
     void actualizarPreferencias(int idUsuario, String idioma, String metodoPago, boolean notificaciones);
+
+    // Documentos CRUDOS de Mongo (sin mapear a UsuarioInfo) para los
+    // usuarios cuyo id_usuario esta en la lista dada. Uso EXCLUSIVO del
+    // respaldo/backup NoSQL de clientes (ExportServlet), ya que se
+    // necesita el JSON tal cual esta guardado, no el objeto Java mapeado.
+    java.util.List<org.bson.Document> listarDocumentosPorIds(java.util.List<Integer> idsUsuarios);
 }

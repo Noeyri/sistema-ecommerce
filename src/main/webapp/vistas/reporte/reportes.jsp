@@ -1,9 +1,3 @@
-<%-- 
-    Document   : reportes
-    Created on : 7 jul 2026, 16:50:37
-    Author     : fyser
---%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core" %>
 <%@taglib prefix="fmt" uri="jakarta.tags.fmt" %>
@@ -14,8 +8,14 @@
 
 <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
 
-<h4 class="mt-4">Clientes</h4>
-<div class="table-responsive mb-5">
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <h4 class="mb-0">Clientes</h4>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/exportar?tipo=clientesSql">Backup SQL</a>
+        <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/exportar?tipo=clientesMongo">Backup NoSQL</a>
+    </div>
+</div>
+<div class="table-responsive mb-5 mt-2">
     <table class="table table-hover align-middle">
         <thead>
             <tr>
@@ -34,7 +34,7 @@
                 <tr>
                     <td>${fila.idUsuario}</td>
                     <td>${fila.nombre}</td>
-                    <td><span class="badge ${fila.rol == 'Admin' ? 'bg-dark' : 'bg-secondary'}">${fila.rol}</span></td>
+                    <td><span class="badge bg-secondary">${fila.rol}</span></td>
                     <td class="text-end">${fila.cantidadPedidos}</td>
                     <td class="text-end">S/ ${fila.totalComprado}</td>
                     <td class="text-end">${fila.cantidadComentarios}</td>
@@ -49,7 +49,26 @@
     </table>
 </div>
 
-<h4>Productos mas vendidos</h4>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h4 class="mb-0">Productos</h4>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/exportar?tipo=productosSql&vista=${vista}">Exportar SQL</a>
+        <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/exportar?tipo=productosMongo&vista=${vista}">Exportar NoSQL</a>
+    </div>
+</div>
+
+<ul class="nav nav-pills my-3">
+    <li class="nav-item">
+        <a class="nav-link ${vista == 'total' ? 'active' : ''}" href="${pageContext.request.contextPath}/reportes?vista=total">Total</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link ${vista == 'mas' ? 'active' : ''}" href="${pageContext.request.contextPath}/reportes?vista=mas">Mas vendidos</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link ${vista == 'menos' ? 'active' : ''}" href="${pageContext.request.contextPath}/reportes?vista=menos">Menos vendidos</a>
+    </li>
+</ul>
+
 <div class="table-responsive">
     <table class="table table-hover align-middle">
         <thead>

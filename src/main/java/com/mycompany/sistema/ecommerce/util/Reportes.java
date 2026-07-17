@@ -24,10 +24,10 @@ public class Reportes {
     }
 
     /*
-     * Reporte "Clientes" del modulo de Reportes: combina, para cada
-     * usuario, sus datos relacionales (PostgreSQL: usuarios + pedidos)
-     * con sus datos no estructurados (MongoDB: comentarios + preferencias),
-     * usando id_usuario como llave integral. 
+        Reporte "Clientes" del modulo de Reportes: combina, para cada
+        usuario, sus datos relacionales (PostgreSQL: usuarios + pedidos)
+        con sus datos no estructurados (MongoDB: comentarios + preferencias),
+        usando id_usuario como llave integral. 
      */
     public static List<FilaReporteCliente> reporteClientes() throws SQLException {
         UsuarioDAO usuarioDAO = new UsuarioDAOImpl();
@@ -41,7 +41,7 @@ public class Reportes {
         }
 
         List<FilaReporteCliente> filas = new ArrayList<>();
-        for (Usuario usuario : usuarioDAO.listarTodos()) {
+        for (Usuario usuario : usuarioDAO.listarClientes()) {
             List<Pedido> pedidosUsuario = pedidosPorUsuario.getOrDefault(usuario.getIdUsuario(), List.of());
             UsuarioInfo info = usuarioInfoDAO.buscarPorIdUsuario(usuario.getIdUsuario());
 

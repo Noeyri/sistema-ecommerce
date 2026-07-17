@@ -63,6 +63,40 @@ public class UsuarioDAOImpl implements UsuarioDAO {
     }
 
     @Override
+    public List<Usuario> listarClientes() throws SQLException {
+        // Filtrado por rol en el propio SQL (no se trae a los Admin y se
+        // descarta en Java): usado por el reporte de Clientes.
+        String sql = "SELECT id_usuario, nombre, email, telefono, rol, fecha_registro "
+                + "FROM usuarios WHERE rol = 'Cliente' ORDER BY nombre";
+        List<Usuario> usuarios = new ArrayList<>();
+        try (Connection con = ConexionPostgres.obtenerConexion();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                usuarios.add(mapearUsuario(rs));
+            }
+        }
+        return usuarios;
+    }
+
+    @Override
+    public List<Usuario> listarClientesConPassword() throws SQLException {
+        String sql = "SELECT id_usuario, nombre, email, telefono, password, rol, fecha_registro "
+                + "FROM usuarios WHERE rol = 'Cliente' ORDER BY id_usuario";
+        List<Usuario> usuarios = new ArrayList<>();
+        try (Connection con = ConexionPostgres.obtenerConexion();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Usuario u = mapearUsuario(rs);
+                u.setPassword(rs.getString("password"));
+                usuarios.add(u);
+            }
+        }
+        return usuarios;
+    }
+
+    @Override
     public void insertar(Usuario usuario) throws SQLException {
         String hash = BCrypt.hashpw(usuario.getPassword(), BCrypt.gensalt());
 

@@ -14,25 +14,27 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /*
- * Reglas de autorizacion por rol a nivel de backend (ademas de lo que ya
- * se oculta en las JSP), para que nadie pueda saltarse restricciones
- * escribiendo la URL directamente.
- *
- *  - /usuarios  -> SOLO Admin (crear, editar, eliminar, listar). El Cliente
- *                  gestiona sus propios datos por /perfilUsuario.
- *  - /productos -> lectura libre para autenticados; altas/ediciones/bajas
- *                  (accion=nuevo|editar|eliminar|guardar o POST) solo Admin.
- *  - /carrito   -> SOLO Cliente (el Admin no puede comprar).
- *  - /pedidos   -> Cliente: crea (via carrito), ve y elimina sus propios
- *                  pedidos pendientes. Admin: ve TODOS los pedidos y
- *                  actualiza su estado (Pendiente -> Procesando ->
- *                  Entregado); no puede crear ni eliminar pedidos. El
- *                  detalle fino de que puede hacer cada rol se valida
- *                  dentro de PedidoServlet.
- *  - /reportes  -> SOLO Admin (une PostgreSQL + MongoDB de todos los
- *                  clientes; no es informacion que un Cliente deba ver).
+    Reglas de autorizacion por rol a nivel de backend (ademas de lo que ya
+    se oculta en las JSP), para que nadie pueda saltarse restricciones
+    escribiendo la URL directamente.
+
+     - /usuarios  -> SOLO Admin (crear, editar, eliminar, listar). El Cliente
+                     gestiona sus propios datos por /perfilUsuario.
+     - /productos -> lectura libre para autenticados; altas/ediciones/bajas
+                     (accion=nuevo|editar|eliminar|guardar o POST) solo Admin.
+     - /carrito   -> SOLO Cliente (el Admin no puede comprar).
+     - /pedidos   -> Cliente: crea (via carrito), ve y elimina sus propios
+                     pedidos pendientes. Admin: ve TODOS los pedidos y
+                     actualiza su estado (Pendiente -> Procesando ->
+                     Entregado); no puede crear ni eliminar pedidos. El
+                     detalle fino de que puede hacer cada rol se valida
+                     dentro de PedidoServlet.
+     - /reportes  -> SOLO Admin (une PostgreSQL + MongoDB de todos los
+                     clientes; no es informacion que un Cliente deba ver).
+     - /exportar  -> SOLO Admin (descarga de backups/consultas del modulo
+                     de Reportes).
  */
-@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes"})
+@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes", "/exportar"})
 public class RolFilter implements Filter {
 
     private static final String[] ACCIONES_ESCRITURA_PRODUCTO = {"nuevo", "editar", "eliminar", "guardar"};
@@ -70,6 +72,11 @@ public class RolFilter implements Filter {
                 denegar(res, "Solo un Admin puede ver los reportes.");
                 return;
             }
+        } else if ("/exportar".equals(path)) {
+            if (!esAdmin) {
+                denegar(res, "Solo un Admin puede exportar los reportes.");
+                return;
+            }
         } else if ("/productos".equals(path)) {
             boolean requiereAdmin = "POST".equalsIgnoreCase(metodo);
             if (!requiereAdmin && accion != null) {
@@ -91,7 +98,7 @@ public class RolFilter implements Filter {
                 return;
             }
         } else if ("/pedidos".equals(path)) {
-            // Cliente y Admin pueden entrar, las acciones especificas de
+            // Cliente y Admin pueden entrar; las acciones especificas de
             // cada rol (crear/eliminar vs actualizar estado) se validan
             // dentro de PedidoServlet.
             if (usuario == null) {

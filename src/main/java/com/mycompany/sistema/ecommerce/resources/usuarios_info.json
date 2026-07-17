@@ -4,16 +4,7 @@
     "$oid": "6a50050ca07aa941d4a386a1"
   },
   "id_usuario": 1,
-  "comentarios": [
-    {
-      "id": "c3a1f9d2-1b4e-4a6f-8c2d-7e5a9b0f1234",
-      "idPedido": 1,
-      "texto": "",
-      "fecha": {
-        "$date": "2025-03-28T00:00:00.000Z"
-      }
-    }
-  ],
+  "comentarios": [],
   "preferencias": {
     "idioma": "ES",
     "metodo_pago": "Tarjeta",

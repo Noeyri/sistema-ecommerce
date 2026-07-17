@@ -91,6 +91,21 @@ public class UsuarioInfoDAOImpl implements UsuarioInfoDAO {
                 new com.mongodb.client.model.UpdateOptions().upsert(true));
     }
 
+    @Override
+    public List<Document> listarDocumentosPorIds(List<Integer> idsUsuarios) {
+        List<Document> resultado = new ArrayList<>();
+        if (idsUsuarios == null || idsUsuarios.isEmpty()) {
+            return resultado;
+        }
+        try (com.mongodb.client.MongoCursor<Document> cursor =
+                coleccion().find(com.mongodb.client.model.Filters.in("id_usuario", idsUsuarios)).iterator()) {
+            while (cursor.hasNext()) {
+                resultado.add(cursor.next());
+            }
+        }
+        return resultado;
+    }
+
     @SuppressWarnings("unchecked")
     private UsuarioInfo mapearDocumento(Document doc) {
         UsuarioInfo info = new UsuarioInfo(doc.getInteger("id_usuario"));

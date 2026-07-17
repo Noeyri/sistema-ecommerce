@@ -12,6 +12,10 @@ public interface DetallePedidoDAO {
 
     void eliminarPorPedido(int idPedido) throws SQLException;
 
-    // Agregacion SQL (GROUP BY) para el reporte de productos mas vendidos.
-    List<DetallePedido> unidadesVendidasPorProducto() throws SQLException;
+    // Agregacion SQL (GROUP BY) para el reporte unificado de "Productos".
+    // vista: "total" (todos los productos), "mas" (3 mas vendidos) o
+    // "menos" (3 menos vendidos). Usa LEFT JOIN desde productos para que
+    // los productos sin ventas tambien aparezcan (con 0 unidades) en
+    // "total" y puedan salir como "menos vendidos".
+    List<DetallePedido> ventasPorProducto(String vista) throws SQLException;
 }
