@@ -13,17 +13,15 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
-/**
- * CRUD de productos (tabla PostgreSQL "productos").
- * Rutas:
- *   GET  /productos                 -> lista todos los productos
- *   GET  /productos?accion=nuevo    -> formulario de registro
- *   GET  /productos?accion=editar&id=.. -> precarga formulario
- *   POST /productos?accion=guardar  -> inserta o actualiza segun "idProducto"
- *   GET  /productos?accion=eliminar&id=.. -> elimina producto
- *
- * @author fyser
- */
+/*
+    CRUD de productos (tabla PostgreSQL "productos").
+    Rutas:
+      GET  /productos                 -> lista todos los productos
+      GET  /productos?accion=nuevo    -> formulario de registro
+      GET  /productos?accion=editar&id=.. -> precarga formulario
+      POST /productos?accion=guardar  -> inserta o actualiza segun "idProducto"
+      GET  /productos?accion=eliminar&id=.. -> elimina producto
+  */
 @WebServlet(name = "ProductoServlet", urlPatterns = {"/productos"})
 public class ProductoServlet extends HttpServlet {
 
@@ -60,7 +58,24 @@ public class ProductoServlet extends HttpServlet {
 
                 case "eliminar":
                     int idEliminar = Integer.parseInt(request.getParameter("id"));
-                    productoDAO.eliminar(idEliminar);
+                    try {
+                        productoDAO.eliminar(idEliminar);
+                    } catch (SQLException e) {
+                        boolean esViolacionFk = "23503".equals(e.getSQLState())
+                                || (e.getMessage() != null && e.getMessage().contains("violates RESTRICT"));
+                        if (esViolacionFk) {
+                            // Violacion de FK (ON DELETE RESTRICT): el producto
+                            // ya aparece en algun pedido y no se puede borrar
+                            // sin perder ese historial de ventas.
+                            request.setAttribute("error",
+                                    "No se puede eliminar este producto porque ya tiene pedidos "
+                                    + "registrados. Si ya no se vende, edítalo y pon el stock en 0 "
+                                    + "en vez de eliminarlo.");
+                            listar(request, response);
+                            return;
+                        }
+                        throw e;
+                    }
                     response.sendRedirect(request.getContextPath() + "/productos");
                     break;
 
