@@ -33,8 +33,10 @@ import java.io.IOException;
                      clientes; no es informacion que un Cliente deba ver).
      - /exportar  -> SOLO Admin (descarga de backups/consultas del modulo
                      de Reportes).
+     - /backup    -> SOLO Admin (backup y restauracion COMPLETA de las
+                     bases de datos; reemplaza todos los datos).
  */
-@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes", "/exportar"})
+@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes", "/exportar", "/backup"})
 public class RolFilter implements Filter {
 
     private static final String[] ACCIONES_ESCRITURA_PRODUCTO = {"nuevo", "editar", "eliminar", "guardar"};
@@ -75,6 +77,11 @@ public class RolFilter implements Filter {
         } else if ("/exportar".equals(path)) {
             if (!esAdmin) {
                 denegar(res, "Solo un Admin puede exportar los reportes.");
+                return;
+            }
+        } else if ("/backup".equals(path)) {
+            if (!esAdmin) {
+                denegar(res, "Solo un Admin puede hacer backup o restaurar la base de datos.");
                 return;
             }
         } else if ("/productos".equals(path)) {
