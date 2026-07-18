@@ -4,6 +4,11 @@
 <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
 <c:if test="${param.prefOk == '1'}"><div class="alert alert-success">Preferencias guardadas correctamente.</div></c:if>
 <c:if test="${not empty perfil}">
+    <c:if test="${sessionScope.usuario.rol == 'Admin'}">
+        <div class="d-flex justify-content-end mb-3">
+            <a class="btn btn-outline-secondary btn-sm" href="${pageContext.request.contextPath}/exportar?tipo=perfilUsuario&id=${perfil.usuario.idUsuario}">Exportar perfil</a>
+        </div>
+    </c:if>
     <div class="row g-4 justify-content-center">
         <div class="col-lg-4">
             <div class="card p-3">
@@ -56,7 +61,7 @@
             </div>
         </div>
         <c:if test="${esPropio}">
-        <div class="col-lg-4">
+            <div class="col-lg-4">
                 <div class="card p-3">
                     <h6>Editar mis datos</h6>
                     <form method="post" action="${pageContext.request.contextPath}/perfilUsuario?id=${perfil.usuario.idUsuario}">
@@ -76,10 +81,10 @@
                         <button type="submit" class="btn btn-sm btn-primary">Guardar cambios</button>
                     </form>
                 </div>
-        </div>
+            </div>
         </c:if>
         <c:if test="${perfil.usuario.rol != 'Admin'}">
-        <div class="col-lg-8">
+            <div class="col-lg-8">
                 <div class="card p-3">
                     <h5>Pedidos y comentarios</h5>
                     <c:forEach var="p" items="${perfil.pedidos}">
@@ -120,7 +125,7 @@
                                 </c:forEach>
                                 <c:if test="${empty comentariosPorPedido[p.idPedido]}">
                                     <li class="list-group-item text-muted">Sin comentarios en este pedido todavía.</li>
-                                </c:if>
+                                    </c:if>
                             </ul>
                             <c:if test="${esPropio and sessionScope.usuario.rol != 'Admin'}">
                                 <c:choose>
@@ -145,7 +150,7 @@
                         <p class="text-muted text-center">Sin pedidos aún.</p>
                     </c:if>
                 </div>
-        </div>
+            </div>
         </c:if>
     </div>
 </c:if>

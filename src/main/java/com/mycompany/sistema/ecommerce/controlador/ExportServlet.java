@@ -5,6 +5,7 @@ import com.mycompany.sistema.ecommerce.dao.UsuarioDAOImpl;
 import com.mycompany.sistema.ecommerce.dao.UsuarioInfoDAO;
 import com.mycompany.sistema.ecommerce.dao.UsuarioInfoDAOImpl;
 import com.mycompany.sistema.ecommerce.modelo.Usuario;
+import com.mycompany.sistema.ecommerce.servicio.IntegracionServicio;
 import com.mycompany.sistema.ecommerce.util.ReporteExportUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,12 +24,11 @@ import org.bson.Document;
 /*
     Descargas del modulo de Reportes (ver /reportes y reportes.jsp):
 
-      GET /exportar?tipo=clientesSql               -> backup .sql de los usuarios con rol = 'Cliente'
+      GET /exportar?tipo=clientesSql              -> backup .sql de los usuarios con rol = 'Cliente'
       GET /exportar?tipo=clientesMongo             -> backup .json (Mongo Extended JSON) de esos mismos clientes
       GET /exportar?tipo=productosSql&vista=..     -> consulta .sql de la vista actual de Productos
       GET /exportar?tipo=productosMongo&vista=..   -> pipeline .txt equivalente en Mongo de esa misma vista
-
-    vista: "total" | "mas" | "menos" (ver DetallePedidoDAOImpl).
+      GET /exportar?tipo=perfilUsuario&id=..       -> JSON combinado (PostgreSQL + MongoDB) del perfil de UN usuario
 
     Protegido por RolFilter: solo Admin puede acceder (mismo criterio que
     /reportes). Es de solo lectura: no modifica ningun dato, solo arma el
@@ -39,6 +39,7 @@ public class ExportServlet extends HttpServlet {
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAOImpl();
     private final UsuarioInfoDAO usuarioInfoDAO = new UsuarioInfoDAOImpl();
+    private final IntegracionServicio integracionServicio = new IntegracionServicio();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -79,6 +80,25 @@ public class ExportServlet extends HttpServlet {
                     descargar(response, "productos_" + vista + "_" + fecha + ".txt",
                             ReporteExportUtil.consultaProductosMongo(vista));
                     break;
+
+                case "perfilUsuario": {
+                    String idParam = request.getParameter("id");
+                    int idUsuario;
+                    try {
+                        idUsuario = Integer.parseInt(idParam);
+                    } catch (NumberFormatException e) {
+                        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Id de usuario invalido.");
+                        return;
+                    }
+                    IntegracionServicio.PerfilUsuario perfil = integracionServicio.obtenerPerfilCompleto(idUsuario);
+                    if (perfil == null) {
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND, "No se encontro el usuario solicitado.");
+                        return;
+                    }
+                    descargar(response, ReporteExportUtil.nombreArchivoPerfil(perfil.getUsuario()),
+                            ReporteExportUtil.perfilUsuarioJson(perfil.getUsuario(), perfil.getInfo()));
+                    break;
+                }
 
                 default:
                     response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Tipo de exportacion invalido.");
