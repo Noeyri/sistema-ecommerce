@@ -98,12 +98,17 @@ public class ProductoServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String idParam = request.getParameter("idProducto");
+        String codigo = request.getParameter("codigo");
         String nombre = request.getParameter("nombre");
+        String categoria = request.getParameter("categoria");
+        String marca = request.getParameter("marca");
+        String modelo = request.getParameter("modelo");
         String precioParam = request.getParameter("precio");
         String stockParam = request.getParameter("stock");
 
-        if (nombre == null || nombre.isBlank() || precioParam == null || stockParam == null) {
-            request.setAttribute("error", "Nombre, precio y stock son obligatorios.");
+        if (codigo == null || codigo.isBlank() || nombre == null || nombre.isBlank()
+                || precioParam == null || stockParam == null) {
+            request.setAttribute("error", "Codigo, nombre, precio y stock son obligatorios.");
             request.getRequestDispatcher("/vistas/producto/registrarProducto.jsp")
                     .forward(request, response);
             return;
@@ -114,12 +119,20 @@ public class ProductoServlet extends HttpServlet {
             int stock = Integer.parseInt(stockParam.trim());
 
             if (idParam == null || idParam.isBlank()) {
-                Producto nuevo = new Producto(nombre.trim(), precio, stock);
+                Producto nuevo = new Producto(codigo.trim(), nombre.trim(),
+                        categoria == null ? null : categoria.trim(),
+                        marca == null ? null : marca.trim(),
+                        modelo == null ? null : modelo.trim(),
+                        precio, stock);
                 productoDAO.insertar(nuevo);
             } else {
                 Producto existente = new Producto();
                 existente.setIdProducto(Integer.parseInt(idParam));
+                existente.setCodigo(codigo.trim());
                 existente.setNombre(nombre.trim());
+                existente.setCategoria(categoria == null ? null : categoria.trim());
+                existente.setMarca(marca == null ? null : marca.trim());
+                existente.setModelo(modelo == null ? null : modelo.trim());
                 existente.setPrecio(precio);
                 existente.setStock(stock);
                 productoDAO.actualizar(existente);

@@ -35,9 +35,9 @@
         </dependency>
 
         <!-- API de JSTL: aqui viven jakarta.servlet.jsp.jstl.core.ConditionalTagSupport
-             y el resto de clases que <c:if>, <c:forEach>, etc. necesitan en tiempo
-             de ejecucion. Sin esta dependencia, Tomcat lanza NoClassDefFoundError
-             aunque el jar de implementacion (abajo) si este presente. -->
+        y el resto de clases que <c:if>, <c:forEach>, etc. necesitan en tiempo
+        de ejecucion. Sin esta dependencia, Tomcat lanza NoClassDefFoundError
+        aunque el jar de implementacion (abajo) si este presente. -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -45,7 +45,7 @@
         </dependency>
 
         <!-- Implementacion de JSTL. jakarta.jakartaee-api solo trae la API general (provided),
-             sin esta dependencia las etiquetas <c:forEach>, <c:if>, etc. fallan en runtime -->
+        sin esta dependencia las etiquetas <c:forEach>, <c:if>, etc. fallan en runtime -->
         <dependency>
             <groupId>org.glassfish.web</groupId>
             <artifactId>jakarta.servlet.jsp.jstl</artifactId>
@@ -57,6 +57,13 @@
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>0.4</version>
+        </dependency>
+        
+        <!-- org.json: construir las respuestas JSON del dashboard de Reportes -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20240303</version>
         </dependency>
     </dependencies>
 

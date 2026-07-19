@@ -10,15 +10,19 @@
 <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>#</th><th>Nombre</th><th>Precio</th><th>Stock</th><th class="text-end">Acciones</th></tr></thead>
+            <thead><tr><th>Codigo</th><th>Producto</th><th>Categoria</th><th>Marca</th><th>Modelo</th><th>Stock</th><th>Precio (S/.)</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
             <tbody>
             <c:forEach var="prod" items="${productos}">
                 <tr>
-                    <td>${prod.idProducto}</td>
+                    <td>${prod.codigo}</td>
                     <td>${prod.nombre}</td>
+                    <td>${prod.categoria}</td>
+                    <td>${prod.marca}</td>
+                    <td>${prod.modelo}</td>
+                    <td>${prod.stock}</td>
                     <td>S/ ${prod.precio}</td>
                     <td>
-                        <span class="badge ${prod.stock > 0 ? 'bg-success' : 'bg-danger'}">${prod.stock}</span>
+                        <span class="badge ${prod.stock > 0 ? 'bg-success' : 'bg-danger'}">${prod.estado}</span>
                     </td>
                     <td class="text-end">
                         <c:if test="${sessionScope.usuario.rol == 'Admin'}">
@@ -36,7 +40,7 @@
                 </tr>
             </c:forEach>
             <c:if test="${empty productos}">
-                <tr><td colspan="5" class="text-center text-muted">No hay productos registrados.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted">No hay productos registrados.</td></tr>
             </c:if>
         </tbody>
     </table>

@@ -36,7 +36,7 @@ import java.io.IOException;
      - /backup    -> SOLO Admin (backup y restauracion COMPLETA de las
                      bases de datos; reemplaza todos los datos).
  */
-@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes", "/exportar", "/backup"})
+@WebFilter(filterName = "RolFilter", urlPatterns = {"/productos", "/usuarios", "/carrito", "/pedidos", "/reportes", "/reportes/dashboard", "/exportar", "/backup"})
 public class RolFilter implements Filter {
 
     private static final String[] ACCIONES_ESCRITURA_PRODUCTO = {"nuevo", "editar", "eliminar", "guardar"};
@@ -69,7 +69,7 @@ public class RolFilter implements Filter {
                 denegar(res, "Solo un Admin puede gestionar usuarios.");
                 return;
             }
-        } else if ("/reportes".equals(path)) {
+        } else if ("/reportes".equals(path) || "/reportes/dashboard".equals(path)) {
             if (!esAdmin) {
                 denegar(res, "Solo un Admin puede ver los reportes.");
                 return;
